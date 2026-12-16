@@ -14,6 +14,7 @@
 - **Batteries-Included:** Nested subcommands, validation, typo suggestions, TUI components, interactive prompts, and shell completions out of the box.
 - **Runtime-Agnostic & Testable:** Runs natively on **Lute**, extends to **Lune**, and supports zero-process unit testing via `MockAdapter`.
 
+
 ## Example
 
 ### Code
