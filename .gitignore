@@ -1,0 +1,16 @@
+.clinerules/
+
+# not yet
+examples/
+tests/
+
+# VitePress / Node.js
+node_modules/
+docs/.vitepress/cache
+docs/.vitepress/dist
+
+# Local backup & OS/Editor files
+backup/
+*.log
+.DS_Store
+Thumbs.db
