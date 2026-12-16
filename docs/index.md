@@ -3,7 +3,7 @@ layout: home
 
 hero:
   name: "Kona"
-  text: "CLI Framework for Luau Runtimes"
+  text: "CLI Framework for Luau"
   actions:
     - theme: brand
       text: Quick Start
