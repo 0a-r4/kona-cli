@@ -27,14 +27,14 @@ type Args = { name: string }
 type Options = { loud: boolean }
 
 local app = Kona.Command.typed("my-cli", function(_args: Args, _options: Options) end)
-	:version("0.1.0")
-	:description("CLI Framework for Luau!")
-	:argument("name", { type = "string", required = true })
-	:option("loud", { type = "boolean", short = "l", default = false })
-	:action(function(args, options, ctx)
-		local msg = if options.loud then string.upper(`Hello, {args.name}!`) else `Hello, {args.name}!`
-		ctx.adapter.writeStdout(msg .. "\n")
-	end)
+    :version("0.1.0")
+    :description("CLI Framework for Luau!")
+    :argument("name", { type = "string", required = true })
+    :option("loud", { type = "boolean", short = "l", default = false })
+    :action(function(args, options, ctx)
+        local msg = if options.loud then string.upper(`Hello, {args.name}!`) else `Hello, {args.name}!`
+        ctx.adapter.writeStdout(msg .. "\n")
+    end)
 
 app:run()
 ```
