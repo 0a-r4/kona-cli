@@ -2,7 +2,7 @@ import { defineConfig } from 'vitepress'
 import { withSidebar } from 'vitepress-sidebar'
 
 const vitePressOptions = {
-  base: '/kona-cli-framework/',
+  base: '/kona-cli/',
   ignoreDeadLinks: true,
   title: "Kona",
   description: "CLI Framework for Luau Runtimes",
