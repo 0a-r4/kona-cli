@@ -40,7 +40,7 @@ app:run()
 
 ### Terminal
 
-```bash
+```sh
 $ my-cli World
 Hello, World!
 
