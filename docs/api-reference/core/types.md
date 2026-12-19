@@ -4,9 +4,7 @@ order: 3
 
 # Types Reference
 
-Kona 프레임워크 전역(`src/core/Types.luau`, `src/adapters/`, `src/tui/`)에서 내보내는(`export type`) 모든 구조체와 옵션 테이블 명세입니다.
-
----
+A specification of all exported (`export type`) structures and option tables across the Kona framework (`src/core/Types.luau`, `src/adapters/`, `src/tui/`).
 
 ## Core & Command Types
 
@@ -34,7 +32,7 @@ export type ValidatorFn<T> = (value: T) -> (boolean, string?)
 export type EnvSource = { [string]: string } | ((key: string) -> string?)
 ```
 
-### OptionConfig
+### OptionConfig / AnyOptionConfig
 
 ```luau
 export type OptionConfig<T> = {
@@ -57,9 +55,30 @@ export type OptionConfig<T> = {
 	read validate: ValidatorFn<T>?,
 	read complete: CompletionProvider?,
 }
+
+export type AnyOptionConfig = {
+	read type: ValueType,
+	read short: string?,
+	read description: string?,
+	read required: boolean?,
+	read default: unknown?,
+	read env: string?,
+	read choices: { unknown }?,
+	read min: number?,
+	read max: number?,
+	read negatable: boolean?,
+	read repeatable: boolean?,
+	read global: boolean?,
+	read hidden: boolean?,
+	read requires: { string }?,
+	read conflicts: { string }?,
+	read parse: ((raw: string) -> (unknown?, string?))?,
+	read validate: ((value: never) -> (boolean, string?))?,
+	read complete: CompletionProvider?,
+}
 ```
 
-### ArgumentConfig
+### ArgumentConfig / AnyArgumentConfig
 
 ```luau
 export type ArgumentConfig<T> = {
@@ -73,6 +92,20 @@ export type ArgumentConfig<T> = {
 	read max: number?,
 	read parse: CustomParser<T>?,
 	read validate: ValidatorFn<T>?,
+	read complete: CompletionProvider?,
+}
+
+export type AnyArgumentConfig = {
+	read type: ValueType,
+	read description: string?,
+	read required: boolean?,
+	read variadic: boolean?,
+	read default: unknown?,
+	read choices: { unknown }?,
+	read min: number?,
+	read max: number?,
+	read parse: ((raw: string) -> (unknown?, string?))?,
+	read validate: ((value: never) -> (boolean, string?))?,
 	read complete: CompletionProvider?,
 }
 ```
@@ -142,7 +175,7 @@ export type ErrorKind =
 
 ### StructuredError
 
-`ParseError` 및 `ValidationError`는 `StructuredError`의 타입 별칭입니다.
+`ParseError` and `ValidationError` are type aliases for `StructuredError`.
 
 ```luau
 export type StructuredError = {
@@ -264,7 +297,83 @@ export type CommandNode = {
 }
 ```
 
----
+### Subcommand / Command
+
+```luau
+export type Subcommand = {
+	name: (self: Subcommand, name: string) -> Subcommand,
+	description: (self: Subcommand, desc: string) -> Subcommand,
+	alias: (self: Subcommand, ...string) -> Subcommand,
+	default: (self: Subcommand, isDefault: boolean?) -> Subcommand,
+	hidden: (self: Subcommand, isHidden: boolean?) -> Subcommand,
+	group: (self: Subcommand, groupName: string) -> Subcommand,
+	version: (self: Subcommand, ver: string) -> Subcommand,
+	example: (self: Subcommand, commandText: string, description: string?) -> Subcommand,
+	note: (self: Subcommand, noteText: string) -> Subcommand,
+	customHelp: (self: Subcommand, helpText: string) -> Subcommand,
+	subcommand: (self: Subcommand, child: CommandNode | HasAsNode) -> Subcommand,
+	command: (self: Subcommand, name: string) -> Subcommand,
+	addCommand: (self: Subcommand, name: string, configure: (sub: Subcommand) -> ()) -> Subcommand,
+	option: (self: Subcommand, name: string, config: AnyOptionConfig) -> Subcommand,
+	argument: (self: Subcommand, name: string, config: AnyArgumentConfig) -> Subcommand,
+	action: (self: Subcommand, handler: (args: DefaultArgs, options: DefaultOptions, ctx: ExecutionContext) -> ()) -> Subcommand,
+	before: (self: Subcommand, hook: BeforeHook) -> Subcommand,
+	after: (self: Subcommand, hook: AfterHook) -> Subcommand,
+	onError: (self: Subcommand, hook: ErrorHook) -> Subcommand,
+	parse: (self: Subcommand, rawArgs: { string }, env: EnvSource?) -> ParseResult<DefaultArgs, DefaultOptions>,
+	run: (self: Subcommand, adapterOrArgs: (RuntimeAdapter | { string })?, envOrOptions: (EnvSource | ExecuteOptions)?) -> ExecutionResult<DefaultArgs, DefaultOptions>,
+	-- CommandNode-compatible inspection methods + asNode: () -> CommandNode
+	asNode: () -> CommandNode,
+}
+
+export type Command<TArgs, TOptions> = {
+	name: (self: Command<TArgs, TOptions>, name: string) -> Command<TArgs, TOptions>,
+	description: (self: Command<TArgs, TOptions>, desc: string) -> Command<TArgs, TOptions>,
+	alias: (self: Command<TArgs, TOptions>, ...string) -> Command<TArgs, TOptions>,
+	default: (self: Command<TArgs, TOptions>, isDefault: boolean?) -> Command<TArgs, TOptions>,
+	hidden: (self: Command<TArgs, TOptions>, isHidden: boolean?) -> Command<TArgs, TOptions>,
+	group: (self: Command<TArgs, TOptions>, groupName: string) -> Command<TArgs, TOptions>,
+	version: (self: Command<TArgs, TOptions>, ver: string) -> Command<TArgs, TOptions>,
+	example: (self: Command<TArgs, TOptions>, commandText: string, description: string?) -> Command<TArgs, TOptions>,
+	note: (self: Command<TArgs, TOptions>, noteText: string) -> Command<TArgs, TOptions>,
+	customHelp: (self: Command<TArgs, TOptions>, helpText: string) -> Command<TArgs, TOptions>,
+	subcommand: (self: Command<TArgs, TOptions>, child: CommandNode | HasAsNode) -> Command<TArgs, TOptions>,
+	command: (self: Command<TArgs, TOptions>, name: string) -> Subcommand,
+	addCommand: (self: Command<TArgs, TOptions>, name: string, configure: (sub: Subcommand) -> ()) -> Command<TArgs, TOptions>,
+	option: (self: Command<TArgs, TOptions>, name: string, config: AnyOptionConfig) -> Command<TArgs, TOptions>,
+	argument: (self: Command<TArgs, TOptions>, name: string, config: AnyArgumentConfig) -> Command<TArgs, TOptions>,
+	action: (self: Command<TArgs, TOptions>, handler: (args: TArgs, options: TOptions, ctx: ExecutionContext) -> ()) -> Command<TArgs, TOptions>,
+	before: (self: Command<TArgs, TOptions>, hook: BeforeHook) -> Command<TArgs, TOptions>,
+	after: (self: Command<TArgs, TOptions>, hook: AfterHook) -> Command<TArgs, TOptions>,
+	onError: (self: Command<TArgs, TOptions>, hook: ErrorHook) -> Command<TArgs, TOptions>,
+	parse: (self: Command<TArgs, TOptions>, rawArgs: { string }, env: EnvSource?) -> ParseResult<TArgs, TOptions>,
+	run: (self: Command<TArgs, TOptions>, adapterOrArgs: (RuntimeAdapter | { string })?, envOrOptions: (EnvSource | ExecuteOptions)?) -> ExecutionResult<TArgs, TOptions>,
+	-- CommandNode-compatible inspection methods + asNode: () -> CommandNode
+	asNode: () -> CommandNode,
+}
+```
+
+### ValidatorInput / ValidatorOutput
+
+```luau
+export type ValidatorInput = {
+	commandName: string,
+	options: { StoredOption },
+	arguments: { StoredArgument },
+	rawOptionValues: { [string]: unknown },
+	providedOptions: { [string]: boolean },
+	rawArgValues: { [string]: unknown },
+	providedArgs: { [string]: boolean },
+	env: EnvSource?,
+}
+
+export type ValidatorOutput = {
+	ok: boolean,
+	args: { [string]: unknown },
+	options: { [string]: unknown },
+	errors: { ValidationError },
+}
+```
 
 ## Execution & Completion Types
 
@@ -289,6 +398,22 @@ export type ActionContext = {
 	passthrough: { string },
 	matchedPath: { string },
 	getEnv: (key: string) -> string?,
+}
+```
+
+### ContextInit
+
+```luau
+export type ContextInit = {
+	command: CommandNode,
+	commandChain: { CommandNode }?,
+	args: { [string]: unknown }?,
+	options: { [string]: unknown }?,
+	rawArgs: { string }?,
+	passthrough: { string }?,
+	matchedPath: { string }?,
+	adapter: RuntimeAdapter,
+	cancellation: CancellationToken?,
 }
 ```
 
@@ -432,9 +557,6 @@ export type AttachCompletionOptions = {
 }
 ```
 
-
----
-
 ## Runtime Adapter Types
 
 ### RuntimeName / CapabilityName / RuntimeCapabilities / PartialCapabilities / TerminalSize
@@ -507,17 +629,43 @@ export type MockAdapterOptions = {
 	rawBytes: { number }?,
 	capabilities: PartialCapabilities?,
 }
+
+export type MockAdapter = RuntimeAdapter & {
+	getStdout: () -> string,
+	getStderr: () -> string,
+	getStdoutLines: () -> { string },
+	getStderrLines: () -> { string },
+	getExitCode: () -> number?,
+	hasExited: () -> boolean,
+	isRawMode: () -> boolean,
+	pushStdinLine: (line: string) -> (),
+	pushRawByte: (byte: number) -> (),
+	setEnv: (key: string, value: string?) -> (),
+	setTerminalSize: (size: TerminalSize) -> (),
+	reset: () -> (),
+}
 ```
-
-
----
 
 ## TUI Types
 
-### ColorLevel / ThemeRole / ThemePreset / StylerOptions
+### ColorLevel / StyleName / StyleChain / ThemeRole / ThemePreset / PartialThemePreset / ThemeInput / Styler / StylerOptions
 
 ```luau
 export type ColorLevel = "none" | "16" | "256" | "truecolor"
+
+export type StyleName =
+	| "reset" | "bold" | "dim" | "italic" | "underline" | "inverse" | "strikethrough"
+	| "black" | "red" | "green" | "yellow" | "blue" | "magenta" | "cyan" | "white" | "gray"
+	| "brightBlack" | "brightRed" | "brightGreen" | "brightYellow" | "brightBlue" | "brightMagenta" | "brightCyan" | "brightWhite"
+	| "bgBlack" | "bgRed" | "bgGreen" | "bgYellow" | "bgBlue" | "bgMagenta" | "bgCyan" | "bgWhite"
+	| "bgBrightBlack" | "bgBrightRed" | "bgBrightGreen" | "bgBrightYellow" | "bgBrightBlue" | "bgBrightMagenta" | "bgBrightCyan" | "bgBrightWhite"
+
+export type StyleChain = {
+	apply: (self: StyleChain, text: string) -> string,
+	paint: (self: StyleChain, text: string) -> string,
+	-- StyleName methods and fg256, bg256, rgb, bgRgb, hex, bgHex chaining methods
+}
+
 export type ThemeRole = "primary" | "secondary" | "success" | "warning" | "error" | "info" | "muted" | "border" | "highlight" | "title"
 
 export type ThemePreset = {
@@ -531,6 +679,31 @@ export type ThemePreset = {
 	border: { StyleName },
 	highlight: { StyleName },
 	title: { StyleName },
+}
+
+export type PartialThemePreset = {
+	primary: { StyleName }?,
+	secondary: { StyleName }?,
+	success: { StyleName }?,
+	warning: { StyleName }?,
+	error: { StyleName }?,
+	info: { StyleName }?,
+	muted: { StyleName }?,
+	border: { StyleName }?,
+	highlight: { StyleName }?,
+	title: { StyleName }?,
+}
+
+export type ThemeInput = ThemePreset | PartialThemePreset
+
+export type Styler = {
+	enabled: boolean,
+	colorLevel: ColorLevel,
+	theme: ThemePreset,
+	chain: (self: Styler) -> StyleChain,
+	style: (self: Styler, ...StyleName) -> StyleChain,
+	role: (self: Styler, role: ThemeRole, text: string) -> string,
+	-- bold, dim, italic, underline, inverse, strikethrough, red, green, yellow, blue, magenta, cyan, white, gray, fg256, bg256, rgb, bgRgb, hex, bgHex
 }
 
 export type StylerOptions = {
@@ -606,7 +779,7 @@ export type BadgeOptions = {
 }
 ```
 
-### OutputStream / TerminalOptions / ResizeListener
+### OutputStream / TerminalOptions / ResizeListener / Terminal
 
 ```luau
 export type OutputStream = "stdout" | "stderr"
@@ -614,9 +787,40 @@ export type ResizeListener = (newSize: TerminalSize, previousSize: TerminalSize)
 export type TerminalOptions = {
 	stream: OutputStream?,
 }
+
+export type Terminal = {
+	adapter: RuntimeAdapter,
+	stream: OutputStream,
+	isTTY: (self: Terminal) -> boolean,
+	supportsAnsi: (self: Terminal) -> boolean,
+	write: (self: Terminal, text: string) -> (),
+	writeLine: (self: Terminal, text: string?) -> (),
+	writeStdout: (self: Terminal, text: string) -> (),
+	writeStderr: (self: Terminal, text: string) -> (),
+	writeErrorLine: (self: Terminal, text: string?) -> (),
+	moveUp: (self: Terminal, lines: number?) -> (),
+	moveDown: (self: Terminal, lines: number?) -> (),
+	moveRight: (self: Terminal, cols: number?) -> (),
+	moveLeft: (self: Terminal, cols: number?) -> (),
+	moveTo: (self: Terminal, column: number, row: number) -> (),
+	moveToColumn: (self: Terminal, column: number) -> (),
+	saveCursor: (self: Terminal) -> (),
+	restoreCursor: (self: Terminal) -> (),
+	hideCursor: (self: Terminal) -> (),
+	showCursor: (self: Terminal) -> (),
+	clearLine: (self: Terminal) -> (),
+	clearToLineEnd: (self: Terminal) -> (),
+	clearToLineStart: (self: Terminal) -> (),
+	clearScreen: (self: Terminal) -> (),
+	clearToScreenEnd: (self: Terminal) -> (),
+	clearToScreenStart: (self: Terminal) -> (),
+	getSize: (self: Terminal) -> TerminalSize,
+	checkResize: (self: Terminal) -> (boolean, TerminalSize),
+	onResize: (self: Terminal, listener: ResizeListener) -> () -> (),
+}
 ```
 
-### SpinnerPreset / SpinnerOptions / ProgressBarOptions / TaskState / TaskEntry / TaskStatusOptions / MultiStepOptions
+### SpinnerPreset / SpinnerOptions / Spinner / ProgressBarOptions / ProgressBar / TaskState / TaskEntry / TaskStatusOptions / TaskStatus / MultiStepOptions / MultiStepProgress
 
 ```luau
 export type SpinnerPreset = "dots" | "line" | "arc"
@@ -630,6 +834,19 @@ export type SpinnerOptions = {
 	stream: OutputStream?,
 	styler: Style.Styler?,
 	terminal: Terminal?,
+}
+
+export type Spinner = {
+	start: (self: Spinner, text: string?) -> (),
+	tick: (self: Spinner) -> (),
+	setText: (self: Spinner, text: string) -> (),
+	succeed: (self: Spinner, text: string?) -> (),
+	fail: (self: Spinner, text: string?) -> (),
+	warn: (self: Spinner, text: string?) -> (),
+	info: (self: Spinner, text: string?) -> (),
+	stop: (self: Spinner) -> (),
+	isRunning: (self: Spinner) -> boolean,
+	spinWhile: <T>(self: Spinner, work: () -> T, text: string?) -> T,
 }
 
 export type ProgressBarOptions = {
@@ -647,11 +864,34 @@ export type ProgressBarOptions = {
 	clock: (() -> number)?,
 }
 
+export type ProgressBar = {
+	update: (self: ProgressBar, current: number, message: string?) -> (),
+	increment: (self: ProgressBar, delta: number?, message: string?) -> (),
+	finish: (self: ProgressBar, message: string?) -> (),
+	getProgress: (self: ProgressBar) -> (number, number),
+}
+
 export type TaskEntry = {
 	id: string,
 	title: string,
 	status: TaskState,
 	detail: string?,
+}
+
+export type TaskStatusOptions = {
+	stream: OutputStream?,
+	styler: Style.Styler?,
+	terminal: Terminal?,
+}
+
+export type TaskStatus = {
+	addTask: (self: TaskStatus, id: string, title: string) -> (),
+	startTask: (self: TaskStatus, id: string, detail: string?) -> (),
+	completeTask: (self: TaskStatus, id: string, detail: string?) -> (),
+	failTask: (self: TaskStatus, id: string, detail: string?) -> (),
+	skipTask: (self: TaskStatus, id: string, detail: string?) -> (),
+	getTasks: (self: TaskStatus) -> { TaskEntry },
+	render: (self: TaskStatus) -> string,
 }
 
 export type MultiStepOptions = {
@@ -660,12 +900,30 @@ export type MultiStepOptions = {
 	styler: Style.Styler?,
 	terminal: Terminal?,
 }
+
+export type MultiStepProgress = {
+	start: (self: MultiStepProgress) -> (),
+	next: (self: MultiStepProgress, detail: string?) -> (),
+	completeCurrent: (self: MultiStepProgress, detail: string?) -> (),
+	failCurrent: (self: MultiStepProgress, detail: string?) -> (),
+	finish: (self: MultiStepProgress, message: string?) -> (),
+	getCurrentStep: (self: MultiStepProgress) -> number,
+}
 ```
 
-### PromptResult / TextPromptOptions / PasswordPromptOptions / ConfirmPromptOptions / NumberPromptOptions / SelectOption / SelectPromptOptions / MultiSelectPromptOptions / AutocompletePromptOptions
+### PromptResult / Validator / BasePromptOptions / TextPromptOptions / PasswordPromptOptions / ConfirmPromptOptions / NumberPromptOptions / SelectOption / SelectPromptOptions / MultiSelectPromptOptions / AutocompletePromptOptions
 
 ```luau
 export type PromptResult<T> = { ok: true, value: T } | { ok: false, cancelled: boolean, error: string }
+export type Validator<T> = (value: T) -> (boolean, string?)
+
+export type BasePromptOptions = {
+	message: string,
+	required: boolean?,
+	styler: Style.Styler?,
+	terminal: Terminal?,
+	maxAttempts: number?,
+}
 
 export type TextPromptOptions = {
 	message: string,

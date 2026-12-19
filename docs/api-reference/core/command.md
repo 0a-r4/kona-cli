@@ -4,20 +4,14 @@ order: 1
 
 # Command
 
-`Module: Core`
-
-CLI 명령어 트리를 정의하고 인자, 옵션, 서브커맨드, 실행 핸들러 및 생명주기 훅을 등록하는 빌더 클래스입니다.  
-저수준 파싱/검증 모듈인 `Tokenizer`, `Parser`, `Validator` 명세도 함께 포함합니다.
-
----
+A builder class for defining a CLI command tree and registering arguments, options, subcommands, execution handlers, and lifecycle hooks.  
+Also includes specifications for the low-level parsing and validation modules: `Tokenizer`, `Parser`, and `Validator`.
 
 ## Constructors & Static Functions
 
 ### new
 
-`Module: Core`
-
-기본 딕셔너리 타입([DefaultArgs](./Types.md#defaultargs), [DefaultOptions](./Types.md#defaultoptions))을 사용하는 새 [Command](./Command.md) 인스턴스를 생성합니다.
+Creates a new [Command](./command.md) instance using the default dictionary types ([DefaultArgs](./types.md#defaultargs), [DefaultOptions](./types.md#defaultoptions)).
 
 ```luau
 Command.new ( name : string ) : Command<DefaultArgs, DefaultOptions>
@@ -25,21 +19,17 @@ Command.new ( name : string ) : Command<DefaultArgs, DefaultOptions>
 
 #### Parameters
 
-> `name : string`
-> 커맨드 이름입니다. 빈 문자열이거나 문자열이 아니면 `error()`를 발생시킵니다.
+- `name : string`: The command name. Raises an `error()` if it is an empty string or not a string.
 
 #### Returns
 
-> `Command<DefaultArgs, DefaultOptions>`
-> 체이닝 메서드를 제공하는 새 커맨드 빌더 인스턴스입니다.
+- `Command<DefaultArgs, DefaultOptions>`: A new command builder instance providing chainable methods.
 
 ---
 
 ### typed
 
-`Module: Core`
-
-제네릭 타입 위트니스를 통해 `TArgs`와 `TOptions`를 정적으로 바인딩한 [Command](./Command.md) 인스턴스를 생성합니다.
+Creates a [Command](./command.md) instance statically bound to `TArgs` and `TOptions` via a generic type witness.
 
 ```luau
 Command.typed<TArgs, TOptions> ( name : string, _typeWitness : ((args: TArgs, options: TOptions) -> ())? ) : Command<TArgs, TOptions>
@@ -47,24 +37,18 @@ Command.typed<TArgs, TOptions> ( name : string, _typeWitness : ((args: TArgs, op
 
 #### Parameters
 
-> `name : string`
-> 커맨드 이름입니다.
-
-> `_typeWitness : ((args: TArgs, options: TOptions) -> ())?`
-> Luau 타입 추론기가 `TArgs` 및 `TOptions`를 추론할 수 있도록 전달하는 선택적 더미 콜백입니다. 런타임에는 호출되지 않습니다.
+- `name : string`: The command name.
+- `_typeWitness : ((args: TArgs, options: TOptions) -> ())?`: An optional dummy callback passed so the Luau type solver can infer `TArgs` and `TOptions`. It is never called at runtime.
 
 #### Returns
 
-> `Command<TArgs, TOptions>`
-> `:action()`, `:parse()`, `:run()`에서 `TArgs`와 `TOptions`가 자동 추론되는 커맨드 인스턴스입니다.
+- `Command<TArgs, TOptions>`: A command instance whose `TArgs` and `TOptions` are automatically inferred in `:action()`, `:parse()`, and `:run()`.
 
 ---
 
 ### setDefaultAdapterFactory
 
-`Module: Core`
-
-`Command:run()` 호출 시 어댑터 인자를 생략했을 때 사용할 기본 [RuntimeAdapter](./Types.md#runtimeadapter) 생성 함수를 등록합니다.
+Registers the default [RuntimeAdapter](./types.md#runtimeadapter) factory function used when the adapter argument is omitted in `Command:run()`.
 
 ```luau
 Command.setDefaultAdapterFactory ( factory : () -> RuntimeAdapter ) : ()
@@ -72,25 +56,21 @@ Command.setDefaultAdapterFactory ( factory : () -> RuntimeAdapter ) : ()
 
 #### Parameters
 
-> `factory : () -> RuntimeAdapter`
-> 기본 어댑터 인스턴스를 반환하는 팩토리 함수입니다.
+- `factory : () -> RuntimeAdapter`: A factory function returning a default adapter instance.
 
 #### Returns
 
-> `()`
-> 반환값이 없습니다.
+- `()`: Returns nothing.
 
-`require("@kona")` 진입점 로드 시 `LuteAdapter.new`가 기본값으로 등록됩니다.
+#### Note
 
----
+When loading the `require("@kona")` entrypoint, `LuteAdapter.new` is registered as the default.
 
 ## Metadata & Documentation Methods
 
 ### name / description / alias / default / hidden / group / version / example / note / customHelp
 
-`Module: Core`
-
-커맨드의 메타데이터와 도움말 문서를 설정하고 자기 자신(`self`)을 반환합니다.
+Configures command metadata and help documentation, returning `self`.
 
 ```luau
 Command:name ( name : string ) : Command<TArgs, TOptions>
@@ -105,17 +85,13 @@ Command:note ( noteText : string ) : Command<TArgs, TOptions>
 Command:customHelp ( helpText : string ) : Command<TArgs, TOptions>
 ```
 
-`alias()`에 빈 문자열이나 부모 커맨드에 이미 존재하는 별칭을 전달하면 `error()`를 발생시킵니다. `default(true)`는 동일 부모 아래 하나의 서브커맨드에만 설정할 수 있으며 중복 시 `error()`가 발생합니다. `default()` 및 `hidden()`의 인자를 생략하면 `true`로 간주됩니다.
-
----
+Passing an empty string or non-string value to `name()` raises an `error()`. Passing an empty string or an alias that already exists on the parent command to `alias()` raises an `error()`. Only one subcommand under the same parent can have `default(true)`; duplicates raise an `error()`. Omitting the argument to `default()` or `hidden()` defaults to `true`.
 
 ## Hierarchy Methods
 
 ### subcommand
 
-`Module: Core`
-
-이미 생성된 [CommandNode](./Types.md#commandnode) 또는 [HasAsNode](./Types.md#hasasnode) 객체를 현재 커맨드의 하위 커맨드로 부착합니다.
+Attaches an existing [CommandNode](./types.md#commandnode) or [HasAsNode](./types.md#hasasnode) object as a child subcommand of the current command.
 
 ```luau
 Command:subcommand ( child : CommandNode | HasAsNode ) : Command<TArgs, TOptions>
@@ -123,23 +99,19 @@ Command:subcommand ( child : CommandNode | HasAsNode ) : Command<TArgs, TOptions
 
 #### Parameters
 
-> `child : CommandNode | HasAsNode`
-> 부착할 자식 커맨드 또는 `Command` 인스턴스입니다.
+- `child : CommandNode | HasAsNode`: The child command or `Command` instance to attach.
 
 #### Returns
 
-> `Command<TArgs, TOptions>`
-> 체이닝을 위해 부모 `self`를 반환합니다.
+- `Command<TArgs, TOptions>`: Returns the parent `self` for chaining.
 
-이름이나 별칭이 부모의 기존 서브커맨드와 충돌하거나, 이미 `default` 서브커맨드가 있는데 또 `default` 자식을 추가하면 `error()`가 발생합니다.
+#### Note
 
----
+Raises an `error()` if the name or alias conflicts with an existing subcommand on the parent, or if another `default` child is added when one already exists.
 
 ### command
 
-`Module: Core`
-
-새 서브커맨드를 생성하여 현재 커맨드에 부착하고, 생성된 [Subcommand](./Command.md) 빌더를 반환합니다.
+Creates a new subcommand, attaches it to the current command, and returns the created [Subcommand](./command.md) builder.
 
 ```luau
 Command:command ( name : string ) : Subcommand
@@ -147,21 +119,17 @@ Command:command ( name : string ) : Subcommand
 
 #### Parameters
 
-> `name : string`
-> 생성할 서브커맨드 이름입니다.
+- `name : string`: The name of the subcommand to create.
 
 #### Returns
 
-> `Subcommand`
-> 새로 생성된 자식 커맨드 빌더입니다.
+- `Subcommand`: The newly created child command builder.
 
 ---
 
 ### addCommand
 
-`Module: Core`
-
-콜백 함수 내에서 서브커맨드를 구성해 부착하고 부모 커맨드(`self`)를 그대로 반환합니다.
+Configures and attaches a subcommand inside a callback function, returning the parent command (`self`).
 
 ```luau
 Command:addCommand ( name : string, configure : (sub: Subcommand) -> () ) : Command<TArgs, TOptions>
@@ -169,26 +137,18 @@ Command:addCommand ( name : string, configure : (sub: Subcommand) -> () ) : Comm
 
 #### Parameters
 
-> `name : string`
-> 생성할 서브커맨드 이름입니다.
-
-> `configure : (sub: Subcommand) -> ()`
-> 생성된 서브커맨드를 구성할 콜백 함수입니다.
+- `name : string`: The name of the subcommand to create.
+- `configure : (sub: Subcommand) -> ()`: A callback function used to configure the created subcommand.
 
 #### Returns
 
-> `Command<TArgs, TOptions>`
-> 체이닝을 위해 부모 `self`를 반환합니다.
-
----
+- `Command<TArgs, TOptions>`: Returns the parent `self` for chaining.
 
 ## Argument & Option Methods
 
 ### argument
 
-`Module: Core`
-
-커맨드에 위치 인자(Positional Argument)를 등록하고 [Command](./Command.md) 인스턴스를 반환합니다.
+Registers a positional argument on the command and returns the [Command](./command.md) instance.
 
 ```luau
 Command:argument ( name : string, config : AnyArgumentConfig ) : Command<TArgs, TOptions>
@@ -196,26 +156,20 @@ Command:argument ( name : string, config : AnyArgumentConfig ) : Command<TArgs, 
 
 #### Parameters
 
-> `name : string`
-> 인자 이름입니다. 빈 문자열이거나 이미 등록된 인자 이름이면 `error()`를 발생시킵니다.
-
-> `config : AnyArgumentConfig`
-> 타입, 필수 여부, 가변 여부, 기본값, 검증 규칙을 지정하는 [ArgumentConfig](./Types.md#argumentconfig) 테이블입니다.
+- `name : string`: The argument name. Raises an `error()` if empty or already registered.
+- `config : AnyArgumentConfig`: An [ArgumentConfig](./types.md#argumentconfig) table specifying type, requiredness, variadic mode, default value, and validation rules.
 
 #### Returns
 
-> `Command<TArgs, TOptions>`
-> 체이닝을 위해 `self`를 반환합니다.
+- `Command<TArgs, TOptions>`: Returns `self` for chaining.
 
-가변 인자(`variadic = true`) 뒤에 다른 인자를 등록하거나, 선택 인자(`required = false`) 뒤에 필수 인자(`required = true`)를 등록하면 `error()`를 발생시킵니다.
+#### Note
 
----
+Raises an `error()` if another argument is registered after a variadic argument (`variadic = true`), or if a required argument (`required = true`) is registered after an optional argument (`required = false`).
 
 ### option
 
-`Module: Core`
-
-커맨드에 이름 기반 옵션(플래그 및 값 옵션)을 등록하고 [Command](./Command.md) 인스턴스를 반환합니다.
+Registers a named option (flag or value option) on the command and returns the [Command](./command.md) instance.
 
 ```luau
 Command:option ( name : string, config : AnyOptionConfig ) : Command<TArgs, TOptions>
@@ -223,28 +177,22 @@ Command:option ( name : string, config : AnyOptionConfig ) : Command<TArgs, TOpt
 
 #### Parameters
 
-> `name : string`
-> 옵션의 긴 이름(`--<name>`)입니다. 중복 등록 시 `error()`를 발생시킵니다.
-
-> `config : AnyOptionConfig`
-> 타입, 단축 이름, 환경 변수 폴백, 제약 조건(`requires`, `conflicts`) 등을 지정하는 [OptionConfig](./Types.md#optionconfig) 테이블입니다.
+- `name : string`: The long name of the option (`--<name>`). Raises an `error()` on duplicate registration.
+- `config : AnyOptionConfig`: An [OptionConfig](./types.md#optionconfig) table specifying type, short alias, environment variable fallback, constraints (`requires`, `conflicts`), etc.
 
 #### Returns
 
-> `Command<TArgs, TOptions>`
-> 체이닝을 위해 `self`를 반환합니다.
+- `Command<TArgs, TOptions>`: Returns `self` for chaining.
 
-`short`는 정확히 1글자여야 하며 중복 시 `error()`가 발생합니다. `negatable`은 `type == "boolean"`일 때 기본 `true`, 그 외에는 `false`입니다.
+#### Note
 
----
+`short` must be exactly 1 character long and raises an `error()` if duplicated. `negatable` defaults to `true` when `type == "boolean"` and `false` otherwise.
 
 ## Handler, Lifecycle & Execution Methods
 
 ### action / before / after / onError
 
-`Module: Core`
-
-실행 핸들러와 생명주기 훅을 등록하고 `self`를 반환합니다.
+Registers the execution handler and lifecycle hooks, returning `self`.
 
 ```luau
 Command:action ( handler : (args: TArgs, options: TOptions, ctx: ExecutionContext) -> () ) : Command<TArgs, TOptions>
@@ -257,9 +205,7 @@ Command:onError ( hook : ErrorHook ) : Command<TArgs, TOptions>
 
 ### parse
 
-`Module: Core`
-
-실행 핸들러를 호출하지 않고 원시 인자 배열을 토크나이징, 파싱 및 검증하여 [ParseResult](./Types.md#parseresult)를 반환합니다.
+Tokenizes, parses, and validates a raw argument array without invoking the execution handler, returning a [ParseResult](./types.md#parseresult).
 
 ```luau
 Command:parse ( rawArgs : { string }, env : EnvSource? ) : ParseResult<TArgs, TOptions>
@@ -267,24 +213,18 @@ Command:parse ( rawArgs : { string }, env : EnvSource? ) : ParseResult<TArgs, TO
 
 #### Parameters
 
-> `rawArgs : { string }`
-> 파싱할 CLI 인자 문자열 배열입니다.
-
-> `env : EnvSource?`
-> `env` 폴백 옵션 조회에 사용할 환경 변수 테이블 또는 조회 함수입니다.
+- `rawArgs : { string }`: The CLI argument string array to parse.
+- `env : EnvSource?`: An environment variable table or lookup function used for `env` fallback option resolution.
 
 #### Returns
 
-> `ParseResult<TArgs, TOptions>`
-> 매칭된 커맨드, 변환된 `args`/`options`, `passthrough`, 에러 목록을 포함한 [ParseResult](./Types.md#parseresult)입니다.
+- `ParseResult<TArgs, TOptions>`: A [ParseResult](./types.md#parseresult) containing the matched command, converted `args`/`options`, `passthrough`, and error list.
 
 ---
 
 ### run
 
-`Module: Core`
-
-어댑터 또는 원시 인자 배열을 받아 CLI를 실행하고 [ExecutionResult](./Types.md#executionresult)를 반환합니다.
+Executes the CLI with an adapter or raw argument array and returns an [ExecutionResult](./types.md#executionresult).
 
 ```luau
 Command:run ( adapterOrArgs : (RuntimeAdapter | { string })?, envOrOptions : (EnvSource | ExecuteOptions)? ) : ExecutionResult<TArgs, TOptions>
@@ -292,32 +232,30 @@ Command:run ( adapterOrArgs : (RuntimeAdapter | { string })?, envOrOptions : (En
 
 #### Parameters
 
-> `adapterOrArgs : (RuntimeAdapter | { string })?`
-> [RuntimeAdapter](./Types.md#runtimeadapter) 인스턴스 또는 원시 인자 배열입니다. 생략 시 기본 어댑터 팩토리를 사용합니다.
-
-> `envOrOptions : (EnvSource | ExecuteOptions)?`
-> 어댑터 모드에서는 [ExecuteOptions](./Types.md#executeoptions)를, 인자 배열 모드에서는 [EnvSource](./Types.md#envsource)를 전달합니다.
+- `adapterOrArgs : (RuntimeAdapter | { string })?`: A [RuntimeAdapter](./types.md#runtimeadapter) instance or a raw argument array. Uses the default adapter factory when omitted.
+- `envOrOptions : (EnvSource | ExecuteOptions)?`: Pass [ExecuteOptions](./types.md#executeoptions) in adapter mode, or [EnvSource](./types.md#envsource) in argument-array mode.
 
 #### Returns
 
-> `ExecutionResult<TArgs, TOptions>`
-> 실행 결과 및 종료 코드를 담은 [ExecutionResult](./Types.md#executionresult)입니다.
+- `ExecutionResult<TArgs, TOptions>`: An [ExecutionResult](./types.md#executionresult) containing execution status and exit code.
 
-어댑터가 전달되면 `Executor.execute`를 통해 전체 생명주기(내장 `--help`/`--version`, 훅, 에러 파이프라인)를 실행합니다.
+#### Note
 
----
+When an adapter is passed (or created via the default adapter factory), `Executor.execute` runs the full lifecycle (built-in `--help`/`--version`, hooks, and error pipeline).
+
+## Introspection Methods
+
+`Command` and `Subcommand` instances expose all [CommandNode](./types.md#commandnode)-compatible inspection methods (`getName`, `getDescription`, `getAliases`, `isDefault`, `isHidden`, `getGroup`, `getVersion`, `getExamples`, `getNotes`, `getCustomHelp`, `getMetadata`, `getParent`, `getChildren`, `getSubcommand`, `getOptions`, `getGlobalOptions`, `getArguments`, `getPath`, `hasAction`, `invokeAction`, `getBeforeHooks`, `getAfterHooks`, `getErrorHooks`) along with `asNode()`, which returns the underlying `CommandNode`.
 
 ## Low-Level Parsing Modules
 
 ### Tokenizer.tokenize / Parser.parse / Validator.validate
 
-`Module: Core`
 
-저수준 토크나이징, 파싱, 유효성 검증 함수입니다.
+Low-level tokenizing, parsing, and validation functions.
 
 ```luau
 Tokenizer.tokenize ( rawArgs : { string } ) : { Token }
 Parser.parse ( root : CommandNode, rawArgs : { string }, env : EnvSource? ) : ParseResult<{ [string]: unknown }, { [string]: unknown }>
 Validator.validate ( input : ValidatorInput ) : ValidatorOutput
 ```
-

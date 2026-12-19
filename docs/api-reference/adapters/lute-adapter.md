@@ -4,19 +4,13 @@ order: 2
 
 # LuteAdapter
 
-`Module: Adapters`
-
-Lute 공식 표준 라이브러리(`@std/io`, `@std/process`, `@std/task`)를 사용하여 [RuntimeAdapter](./Types.md#runtimeadapter) 계약을 구현하는 기본 어댑터입니다.
-
----
+The default adapter that implements the [RuntimeAdapter](../core/types.md#runtimeadapter) contract using the official Lute standard library (`@std/io`, `@std/process`, `@std/task`).
 
 ## Functions
 
 ### new
 
-`Module: Adapters`
-
-Lute 런타임 환경에서 동작하는 [RuntimeAdapter](./Types.md#runtimeadapter) 인스턴스를 생성합니다.
+Creates a [RuntimeAdapter](../core/types.md#runtimeadapter) instance that runs in the Lute runtime environment.
 
 ```luau
 LuteAdapter.new ( options : LuteAdapterOptions? ) : RuntimeAdapter
@@ -24,23 +18,19 @@ LuteAdapter.new ( options : LuteAdapterOptions? ) : RuntimeAdapter
 
 #### Parameters
 
-> `options : LuteAdapterOptions?`
-> TTY 강제 지정, 능력 재정의, 스크립트 경로 포함 여부를 설정하는 [LuteAdapterOptions](./Types.md#luteadapteroptions) 테이블입니다.
+- `options : LuteAdapterOptions?`: A [LuteAdapterOptions](../core/types.md#luteadapteroptions) table for configuring forced TTY settings, capability overrides, and whether to include the script path argument.
 
 #### Returns
 
-> `RuntimeAdapter`
-> `runtimeName`이 `"lute"`로 설정된 [RuntimeAdapter](./Types.md#runtimeadapter) 인스턴스입니다.
+- `RuntimeAdapter`: A [RuntimeAdapter](../core/types.md#runtimeadapter) instance with `runtimeName` set to `"lute"`.
 
-`NO_COLOR` 환경 변수가 설정되어 있거나 `TERM=dumb`인 경우 기본적으로 `capabilities.ansi`를 `false`로 초기화합니다. Lute stdlib에서 네이티브 Raw Mode를 제공하지 않으므로 `setRawMode`는 `false`, `readRawByte`는 `nil`을 반환하며 `Select` 프롬프트는 자동으로 Line-Mode로 폴백합니다. `getTerminalSize`는 `COLUMNS` 및 `LINES` 환경 변수를 참조하고 미설정 시 `80x24` 기본값을 반환합니다.
+#### Note
 
----
+If the `NO_COLOR` environment variable is set or `TERM=dumb`, `capabilities.ansi` is initialized to `false` by default. Since the Lute stdlib does not provide native raw mode, `setRawMode` returns `false`, `readRawByte` returns `nil`, and `Select` prompts automatically fall back to line mode. `getTerminalSize` reads the `COLUMNS` and `LINES` environment variables and falls back to `80x24` when unset.
 
 ### normalizeArgs
 
-`Module: Adapters`
-
-원시 프로세스 인자 배열에서 Lute 실행 바이너리 경로와 첫 번째 스크립트 경로를 제거하여 순수 CLI 인자만 추출합니다.
+Strips the Lute executable binary path and the first script path from the raw process arguments array, returning only the pure CLI arguments.
 
 ```luau
 LuteAdapter.normalizeArgs ( rawArgs : { string }, execPath : string?, stripFirstScript : boolean? ) : { string }
@@ -48,18 +38,14 @@ LuteAdapter.normalizeArgs ( rawArgs : { string }, execPath : string?, stripFirst
 
 #### Parameters
 
-> `rawArgs : { string }`
-> 런타임으로부터 전달받은 원시 `process.args` 배열입니다.
-
-> `execPath : string?`
-> 현재 실행 중인 Lute 바이너리의 경로입니다.
-
-> `stripFirstScript : boolean?`
-> 첫 번째 `.luau` 또는 `.lua` 인자를 제거할지 여부입니다. 기본값은 `true`입니다.
+- `rawArgs : { string }`: The raw `process.args` array received from the runtime.
+- `execPath : string?`: The path to the currently executing Lute binary.
+- `stripFirstScript : boolean?`: Whether to remove the first `.luau` or `.lua` argument. Defaults to `true`.
 
 #### Returns
 
-> `{ string }`
-> 실행 파일 및 진입점 스크립트 경로가 제거된 순수 사용자 CLI 인자 배열입니다.
+- `{ string }`: An array of pure user CLI arguments with the executable and entrypoint script paths removed.
 
-`lute run script.luau ...` 실행 방식과 `lute compile` 단일 바이너리 실행 방식 모두에서 일관된 인자 배열을 반환하도록 설계되었습니다.
+#### Note
+
+Designed to return a consistent argument array for both `lute run script.luau ...` execution and single-binary executables produced by `lute compile`.

@@ -20,7 +20,7 @@ return {
 	dependencies = {
 		kona = {
 			sourceKind = "github",
-			repo = "your-username/kona", -- Replace with actual GitHub repository
+			repo = "0a-r4/kona",
 			rev = "v0.1.0",
 		},
 	},
@@ -30,7 +30,7 @@ return {
 Install the dependency:
 
 ```sh
-\$ lute pkg install
+$ lute pkg install
 ```
 
 ### Option 2: Using Pesde (`pesde`)
@@ -45,7 +45,7 @@ kona = { name = "kona/cli", version = "^0.1.0" }
 Install the dependency:
 
 ```sh
-\$ pesde install
+$ pesde install
 ✔ Installed kona/cli 0.1.0
 ```
 
@@ -169,6 +169,19 @@ Usage:
   greet [OPTIONS] <name>
 
 Run 'greet --help' for more information.
+```
+
+## Building a Standalone Executable
+
+When you are ready to distribute your CLI, use Lute's built-in compiler to bundle your script and dependencies into a single standalone binary:
+
+```sh
+$ lute compile my-cli.luau --output my-cli
+```
+
+```sh
+$ ./my-cli World --loud
+HELLO, WORLD!
 ```
 
 ---
