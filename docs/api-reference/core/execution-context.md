@@ -6,7 +6,7 @@ order: 2
 
 `Module: Core`
 
-명령어 실행 시 전달되는 [ExecutionContext](./Types.md#executioncontext), 취소 토큰([CancellationToken](./Types.md#cancellationtoken)), 실행 엔진(`Executor`), 도움말(`HelpGenerator`), 진단(`Diagnostics`), 자동완성(`Completion`, `ShellScripts`) API 레퍼런스입니다.
+명령어 실행 시 전달되는 [ExecutionContext](./types.md#executioncontext), 취소 토큰([CancellationToken](./types.md#cancellationtoken)), 실행 엔진(`Executor`), 도움말(`HelpGenerator`), 진단(`Diagnostics`), 자동완성(`Completion`, `ShellScripts`) API 레퍼런스입니다.
 
 ---
 
@@ -16,7 +16,7 @@ order: 2
 
 `Module: Core`
 
-비동기 작업 및 생명주기 훅에서 실행 취소를 전파하기 위한 [CancellationToken](./Types.md#cancellationtoken)을 생성합니다.
+비동기 작업 및 생명주기 훅에서 실행 취소를 전파하기 위한 [CancellationToken](./types.md#cancellationtoken)을 생성합니다.
 
 ```luau
 Context.createCancellationToken ( ) : CancellationToken
@@ -35,7 +35,7 @@ Context.createCancellationToken ( ) : CancellationToken
 
 `Module: Core`
 
-대상 커맨드 노드까지의 루트-대상 경로([CommandNode](./Types.md#commandnode) 배열)를 생성합니다.
+대상 커맨드 노드까지의 루트-대상 경로([CommandNode](./types.md#commandnode) 배열)를 생성합니다.
 
 ```luau
 Context.buildCommandChain ( target : CommandNode ) : { CommandNode }
@@ -44,7 +44,7 @@ Context.buildCommandChain ( target : CommandNode ) : { CommandNode }
 #### Parameters
 
 > `target : CommandNode`
-> 경로를 계산할 대상 [CommandNode](./Types.md#commandnode)입니다.
+> 경로를 계산할 대상 [CommandNode](./types.md#commandnode)입니다.
 
 #### Returns
 
@@ -57,7 +57,7 @@ Context.buildCommandChain ( target : CommandNode ) : { CommandNode }
 
 `Module: Core`
 
-주어진 초기화 옵션으로 [ExecutionContext](./Types.md#executioncontext) 인스턴스를 생성합니다.
+주어진 초기화 옵션으로 [ExecutionContext](./types.md#executioncontext) 인스턴스를 생성합니다.
 
 ```luau
 Context.new ( init : ContextInit ) : ExecutionContext
@@ -93,15 +93,15 @@ Executor.execute ( root : CommandNode, adapter : RuntimeAdapter, options : Execu
 > 실행할 루트 커맨드 노드입니다.
 
 > `adapter : RuntimeAdapter`
-> 인자 조회, 표준 입출력, 종료에 사용할 [RuntimeAdapter](./Types.md#runtimeadapter) 인스턴스입니다.
+> 인자 조회, 표준 입출력, 종료에 사용할 [RuntimeAdapter](./types.md#runtimeadapter) 인스턴스입니다.
 
 > `options : ExecuteOptions?`
-> `cancellation` 토큰 및 `autoExit`(기본값 `true`) 여부를 지정하는 [ExecuteOptions](./Types.md#executeoptions) 테이블입니다.
+> `cancellation` 토큰 및 `autoExit`(기본값 `true`) 여부를 지정하는 [ExecuteOptions](./types.md#executeoptions) 테이블입니다.
 
 #### Returns
 
 > `ExecutionResult<{ [string]: unknown }, { [string]: unknown }>`
-> 실행 성공 여부, 종료 코드, 파싱 결과, 에러 목록, 취소/조기종료/도움말/버전 표시 플래그를 담은 [ExecutionResult](./Types.md#executionresult) 객체입니다.
+> 실행 성공 여부, 종료 코드, 파싱 결과, 에러 목록, 취소/조기종료/도움말/버전 표시 플래그를 담은 [ExecutionResult](./types.md#executionresult) 객체입니다.
 
 `before` → `action` → `after` 순서로 실행되며, `before` 훅이 `false`를 반환하거나 `ctx.exit(code)`가 호출되면 조기 종료됩니다. 핸들러가 `{ await: (self) -> unknown }` 형태를 반환하면 자동으로 `:await()`를 호출해 완료를 대기합니다. 예외 발생 시 `target`에서 `root` 역순으로 `onError` 훅을 탐색합니다.
 
@@ -109,20 +109,22 @@ Executor.execute ( root : CommandNode, adapter : RuntimeAdapter, options : Execu
 
 ## HelpGenerator & Diagnostics Functions
 
-### generateUsage / generateHelp / toMarkdown / toManPage
+### generateUsage / generateHelp / toMarkdown / toManPage / collectVisibleOptions / collectVisibleChildren
 
 `Module: Core`
 
-커맨드 노드의 사용법 문자열, 터미널 도움말, Markdown 문서, Unix Man Page를 생성합니다.
+커맨드 노드의 사용법 문자열, 터미널 도움말, Markdown 문서, Unix Man Page 생성 및 표시 가능한 옵션/서브커맨드 수집을 수행합니다.
 
 ```luau
 HelpGenerator.generateUsage ( cmd : CommandNode ) : string
 HelpGenerator.generateHelp ( cmd : CommandNode, root : CommandNode? ) : string
 HelpGenerator.toMarkdown ( root : CommandNode ) : string
 HelpGenerator.toManPage ( root : CommandNode ) : string
+HelpGenerator.collectVisibleOptions ( cmd : CommandNode ) : { StoredOption }
+HelpGenerator.collectVisibleChildren ( cmd : CommandNode ) : { CommandNode }
 ```
 
-`generateHelp`는 `customHelp`가 설정되어 있으면 해당 문자열을 반환하고, 아니면 버전·설명·Usage·그룹별 서브커맨드·인자·옵션(상속된 전역 옵션 및 `-h`/`-V` 포함)·예제·노트를 조합해 반환합니다.
+`generateHelp`는 `customHelp`가 설정되어 있으면 해당 문자열을 반환하고, 아니면 헤더(루트 커맨드인 경우 버전 포함)·설명·Usage·그룹별 서브커맨드·인자·옵션(상속된 전역 옵션 및 `-h`/`-V` 포함)·예제·노트를 조합해 반환합니다.
 
 ---
 
@@ -130,7 +132,7 @@ HelpGenerator.toManPage ( root : CommandNode ) : string
 
 `Module: Core`
 
-오타 유사도 계산 및 구조화된 에러([StructuredError](./Types.md#structurederror)) 포맷팅을 수행합니다.
+오타 유사도 계산 및 구조화된 에러([StructuredError](./types.md#structurederror)) 포맷팅을 수행합니다.
 
 ```luau
 Diagnostics.levenshtein ( a : string, b : string ) : number
@@ -149,7 +151,7 @@ Diagnostics.formatErrors ( errors : { StructuredError }, cmd : CommandNode, root
 
 `Module: Core`
 
-옵션이나 인자의 `complete` 필드에 전달할 [CompletionProvider](./Types.md#completionprovider) 객체를 생성하는 헬퍼 함수입니다.
+옵션이나 인자의 `complete` 필드에 전달할 [CompletionProvider](./types.md#completionprovider) 객체를 생성하는 헬퍼 함수입니다.
 
 ```luau
 Completion.static ( values : { CompletionSuggestion } ) : CompletionProvider
@@ -164,7 +166,7 @@ Completion.directory ( ) : CompletionProvider
 
 `Module: Core`
 
-현재 입력 토큰과 커서 위치를 분석하여 [CompletionContext](./Types.md#completioncontext) 또는 후보 목록([CompletionResult](./Types.md#completionresult))을 반환합니다.
+현재 입력 토큰과 커서 위치를 분석하여 [CompletionContext](./types.md#completioncontext) 또는 후보 목록([CompletionResult](./types.md#completionresult))을 반환합니다.
 
 ```luau
 Completion.analyze ( target : CommandNode | HasAsNode, inputTokens : { string }, cursorIndex : number?, includeHidden : boolean? ) : CompletionContext

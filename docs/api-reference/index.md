@@ -6,20 +6,20 @@ order: 2
 
 ### [Core](./core/)
 
-- [Command](./command.md)
-- [Execution-context](./execution-context.md)
-- [Types Reference](./types.md)
+- [Command](./core/command.md)
+- [Execution-context](./core/execution-context.md)
+- [Types Reference](./core/types.md)
 
 ### [TUI](./tui/)
 
-- [Style](./Style.md)
-- [Components](./Components.md)
-- [Progress](./Progress.md)
-- [Terminal](./Terminal.md)
-- [Prompts & Select](./Prompts.md)
+- [Style](./tui/Style.md)
+- [Components](./tui/Components.md)
+- [Progress](./tui/Progress.md)
+- [Terminal](./tui/Terminal.md)
+- [Prompts & Select](./tui/Prompts.md)
 
-### [Adapters](./tui/)
+### [Adapters](./adapters/)
 
-- [RuntimeAdapter](./runtime-adapter.md)
-- [LuteAdapter](./lute-adapter.md)
-- [MockAdapter](./mock-adapter.md)
+- [RuntimeAdapter](./adapters/runtime-adapter.md)
+- [LuteAdapter](./adapters/lute-adapter.md)
+- [MockAdapter](./adapters/mock-adapter.md)

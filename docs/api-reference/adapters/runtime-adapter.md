@@ -16,7 +16,7 @@ order: 1
 
 `Module: Adapters`
 
-부분 능력 설정 테이블을 받아 누락된 필드를 `false`로 채운 [RuntimeCapabilities](./Types.md#runtimecapabilities) 객체를 반환합니다.
+부분 능력 설정 테이블을 받아 누락된 필드를 `false`로 채운 [RuntimeCapabilities](../core/types.md#runtimecapabilities) 객체를 반환합니다.
 
 ```luau
 RuntimeAdapter.createCapabilities ( overrides : PartialCapabilities? ) : RuntimeCapabilities
@@ -49,10 +49,10 @@ RuntimeAdapter.hasCapability ( adapter : RuntimeAdapter, capability : Capability
 #### Parameters
 
 > `adapter : RuntimeAdapter`
-> 검사할 대상 [RuntimeAdapter](./Types.md#runtimeadapter) 인스턴스입니다.
+> 검사할 대상 [RuntimeAdapter](../core/types.md#runtimeadapter) 인스턴스입니다.
 
 > `capability : CapabilityName`
-> 확인할 [CapabilityName](./Types.md#capabilityname) 문자열입니다.
+> 확인할 [CapabilityName](../core/types.md#capabilityname) 문자열입니다.
 
 #### Returns
 
@@ -76,7 +76,7 @@ RuntimeAdapter.shouldUseColor ( adapter : RuntimeAdapter ) : boolean
 #### Parameters
 
 > `adapter : RuntimeAdapter`
-> 검사할 대상 [RuntimeAdapter](./Types.md#runtimeadapter) 인스턴스입니다.
+> 검사할 대상 [RuntimeAdapter](../core/types.md#runtimeadapter) 인스턴스입니다.
 
 #### Returns
 
@@ -100,7 +100,7 @@ RuntimeAdapter.writeLine ( adapter : RuntimeAdapter, text : string? ) : ()
 #### Parameters
 
 > `adapter : RuntimeAdapter`
-> 출력에 사용할 [RuntimeAdapter](./Types.md#runtimeadapter) 인스턴스입니다.
+> 출력에 사용할 [RuntimeAdapter](../core/types.md#runtimeadapter) 인스턴스입니다.
 
 > `text : string?`
 > 출력할 문자열입니다. 생략하거나 빈 문자열이면 개행 문자만 출력합니다.
@@ -127,7 +127,7 @@ RuntimeAdapter.writeErrorLine ( adapter : RuntimeAdapter, text : string? ) : ()
 #### Parameters
 
 > `adapter : RuntimeAdapter`
-> 출력에 사용할 [RuntimeAdapter](./Types.md#runtimeadapter) 인스턴스입니다.
+> 출력에 사용할 [RuntimeAdapter](../core/types.md#runtimeadapter) 인스턴스입니다.
 
 > `text : string?`
 > 에러 스트림에 출력할 문자열입니다. 생략하거나 빈 문자열이면 개행 문자만 출력합니다.

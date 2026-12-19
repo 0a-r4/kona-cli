@@ -20,7 +20,7 @@ return {
 	dependencies = {
 		kona = {
 			sourceKind = "github",
-			repo = "your-username/kona", -- Replace with actual GitHub repository
+			repo = "0a-r4/kona",
 			rev = "v0.1.0",
 		},
 	},
@@ -30,7 +30,7 @@ return {
 Install the dependency:
 
 ```sh
-\$ lute pkg install
+$ lute pkg install
 ```
 
 ### Option 2: Using Pesde (`pesde`)
@@ -45,7 +45,7 @@ kona = { name = "kona/cli", version = "^0.1.0" }
 Install the dependency:
 
 ```sh
-\$ pesde install
+$ pesde install
 ✔ Installed kona/cli 0.1.0
 ```
 

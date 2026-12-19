@@ -16,7 +16,7 @@ ANSI 색상 코드 체이닝, 터미널 색상 지원 수준 감지, 시맨틱 �
 
 `Module: TUI`
 
-어댑터의 환경 변수(`NO_COLOR`, `COLORTERM`, `TERM_PROGRAM`, `TERM`)와 TTY 상태를 검사하여 지원하는 [ColorLevel](./Types.md#colorlevel)을 반환합니다.
+어댑터의 환경 변수(`NO_COLOR`, `COLORTERM`, `TERM_PROGRAM`, `TERM`)와 TTY 상태를 검사하여 지원하는 [ColorLevel](../core/types.md#colorlevel)을 반환합니다.
 
 ```luau
 Style.detectColorLevel ( adapter : RuntimeAdapter ) : ColorLevel
@@ -25,7 +25,7 @@ Style.detectColorLevel ( adapter : RuntimeAdapter ) : ColorLevel
 #### Parameters
 
 > `adapter : RuntimeAdapter`
-> 색상 지원 여부를 판별할 [RuntimeAdapter](./Types.md#runtimeadapter) 인스턴스입니다.
+> 색상 지원 여부를 판별할 [RuntimeAdapter](../core/types.md#runtimeadapter) 인스턴스입니다.
 
 #### Returns
 
@@ -40,7 +40,7 @@ Style.detectColorLevel ( adapter : RuntimeAdapter ) : ColorLevel
 
 `Module: TUI`
 
-기본 테마(`Style.DEFAULT_THEME`)에 사용자 정의 역할을 병합하여 완전한 [ThemePreset](./Types.md#themepreset)을 생성합니다.
+기본 테마(`Style.DEFAULT_THEME`)에 사용자 정의 역할을 병합하여 완전한 [ThemePreset](../core/types.md#themepreset)을 생성합니다.
 
 ```luau
 Style.createTheme ( overrides : PartialThemePreset? ) : ThemePreset
@@ -49,7 +49,7 @@ Style.createTheme ( overrides : PartialThemePreset? ) : ThemePreset
 #### Parameters
 
 > `overrides : PartialThemePreset?`
-> 재정의할 테마 역할별 [StyleName](./Types.md#stylename) 배열을 담은 테이블입니다.
+> 재정의할 테마 역할별 [StyleName](../core/types.md#stylename) 배열을 담은 테이블입니다.
 
 #### Returns
 
@@ -64,7 +64,7 @@ Style.createTheme ( overrides : PartialThemePreset? ) : ThemePreset
 
 `Module: TUI`
 
-지정된 옵션을 기반으로 독립적인 [Styler](./Types.md#styler) 인스턴스를 생성합니다.
+지정된 옵션을 기반으로 독립적인 [Styler](../core/types.md#styler) 인스턴스를 생성합니다.
 
 ```luau
 Style.new ( options : StylerOptions? ) : Styler
@@ -73,12 +73,12 @@ Style.new ( options : StylerOptions? ) : Styler
 #### Parameters
 
 > `options : StylerOptions?`
-> 활성화 여부(`enabled`), 색상 수준(`colorLevel`), 테마(`theme`)를 지정하는 [StylerOptions](./Types.md#styleroptions) 테이블입니다.
+> 활성화 여부(`enabled`), 색상 수준(`colorLevel`), 테마(`theme`)를 지정하는 [StylerOptions](../core/types.md#styleroptions) 테이블입니다.
 
 #### Returns
 
 > `Styler`
-> 체이닝, 테마 역할 적용, 단축 색상 메서드를 제공하는 [Styler](./Types.md#styler) 객체입니다.
+> 체이닝, 테마 역할 적용, 단축 색상 메서드를 제공하는 [Styler](../core/types.md#styler) 객체입니다.
 
 `enabled = false`이거나 `colorLevel = "none"`인 경우 모든 스타일 메서드는 ANSI 이스케이프 시퀀스를 삽입하지 않고 원본 문자열을 그대로 반환합니다.
 
@@ -88,7 +88,7 @@ Style.new ( options : StylerOptions? ) : Styler
 
 `Module: TUI`
 
-어댑터의 색상 지원 수준을 자동 감지하여 초기화된 [Styler](./Types.md#styler) 인스턴스를 생성합니다.
+어댑터의 색상 지원 수준을 자동 감지하여 초기화된 [Styler](../core/types.md#styler) 인스턴스를 생성합니다.
 
 ```luau
 Style.fromAdapter ( adapter : RuntimeAdapter, theme : ThemeInput? ) : Styler
@@ -97,15 +97,15 @@ Style.fromAdapter ( adapter : RuntimeAdapter, theme : ThemeInput? ) : Styler
 #### Parameters
 
 > `adapter : RuntimeAdapter`
-> 색상 레벨 감지에 사용할 [RuntimeAdapter](./Types.md#runtimeadapter) 인스턴스입니다.
+> 색상 레벨 감지에 사용할 [RuntimeAdapter](../core/types.md#runtimeadapter) 인스턴스입니다.
 
 > `theme : ThemeInput?`
-> 적용할 [ThemePreset](./Types.md#themepreset) 또는 [PartialThemePreset](./Types.md#partialthemepreset)입니다.
+> 적용할 [ThemePreset](../core/types.md#themepreset) 또는 [PartialThemePreset](../core/types.md#partialthemepreset)입니다.
 
 #### Returns
 
 > `Styler`
-> 환경에 맞게 `enabled`와 `colorLevel`이 자동 설정된 [Styler](./Types.md#styler) 객체입니다.
+> 환경에 맞게 `enabled`와 `colorLevel`이 자동 설정된 [Styler](../core/types.md#styler) 객체입니다.
 
 내부적으로 `Style.detectColorLevel(adapter)`를 호출하여 `level ~= "none"`일 때만 ANSI 출력을 활성화합니다.
 

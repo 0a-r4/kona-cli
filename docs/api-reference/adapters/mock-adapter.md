@@ -16,7 +16,7 @@ order: 3
 
 `Module: Adapters`
 
-테스트용 [MockAdapter](./Types.md#mockadapter) 인스턴스를 생성합니다.
+테스트용 [MockAdapter](../core/types.md#mockadapter) 인스턴스를 생성합니다.
 
 ```luau
 MockAdapter.new ( options : MockAdapterOptions? ) : MockAdapter
@@ -25,12 +25,12 @@ MockAdapter.new ( options : MockAdapterOptions? ) : MockAdapter
 #### Parameters
 
 > `options : MockAdapterOptions?`
-> 초기 CLI 인자, 환경 변수, TTY 상태, 가상 입력 큐 등을 지정하는 [MockAdapterOptions](./Types.md#mockadapteroptions) 테이블입니다.
+> 초기 CLI 인자, 환경 변수, TTY 상태, 가상 입력 큐 등을 지정하는 [MockAdapterOptions](../core/types.md#mockadapteroptions) 테이블입니다.
 
 #### Returns
 
 > `MockAdapter`
-> [RuntimeAdapter](./Types.md#runtimeadapter) 인터페이스와 테스트 검증용 헬퍼 메서드를 모두 포함한 인스턴스입니다.
+> [RuntimeAdapter](../core/types.md#runtimeadapter) 인터페이스와 테스트 검증용 헬퍼 메서드를 모두 포함한 인스턴스입니다.
 
 기본적으로 `isTTY`는 `false`, `cwd`는 `"/"`, `terminalSize`는 `80x24`로 초기화됩니다. `capabilities` 중 `rawMode`, `terminalResize`, `ttyDetection`, `interactiveInput`은 기본 `true`이며 `ansi`는 `stdoutTTY` 값을 따릅니다.
 
@@ -38,7 +38,7 @@ MockAdapter.new ( options : MockAdapterOptions? ) : MockAdapter
 
 ## Inspection & Control Methods
 
-`MockAdapter` 인스턴스는 [RuntimeAdapter](./Types.md#runtimeadapter)의 모든 메서드 외에 아래 테스트 전용 메서드를 제공합니다.
+`MockAdapter` 인스턴스는 [RuntimeAdapter](../core/types.md#runtimeadapter)의 모든 메서드 외에 아래 테스트 전용 메서드를 제공합니다.
 
 ### getStdout
 
@@ -241,7 +241,7 @@ MockAdapter.setTerminalSize ( size : TerminalSize ) : ()
 #### Parameters
 
 > `size : TerminalSize`
-> 변경할 [TerminalSize](./Types.md#terminalsize) 테이블입니다.
+> 변경할 [TerminalSize](../core/types.md#terminalsize) 테이블입니다.
 
 #### Returns
 

@@ -6,7 +6,7 @@ order: 2
 
 `Module: Adapters`
 
-Lute 공식 표준 라이브러리(`@std/io`, `@std/process`, `@std/task`)를 사용하여 [RuntimeAdapter](./Types.md#runtimeadapter) 계약을 구현하는 기본 어댑터입니다.
+Lute 공식 표준 라이브러리(`@std/io`, `@std/process`, `@std/task`)를 사용하여 [RuntimeAdapter](../core/types.md#runtimeadapter) 계약을 구현하는 기본 어댑터입니다.
 
 ---
 
@@ -16,7 +16,7 @@ Lute 공식 표준 라이브러리(`@std/io`, `@std/process`, `@std/task`)를 �
 
 `Module: Adapters`
 
-Lute 런타임 환경에서 동작하는 [RuntimeAdapter](./Types.md#runtimeadapter) 인스턴스를 생성합니다.
+Lute 런타임 환경에서 동작하는 [RuntimeAdapter](../core/types.md#runtimeadapter) 인스턴스를 생성합니다.
 
 ```luau
 LuteAdapter.new ( options : LuteAdapterOptions? ) : RuntimeAdapter
@@ -25,12 +25,12 @@ LuteAdapter.new ( options : LuteAdapterOptions? ) : RuntimeAdapter
 #### Parameters
 
 > `options : LuteAdapterOptions?`
-> TTY 강제 지정, 능력 재정의, 스크립트 경로 포함 여부를 설정하는 [LuteAdapterOptions](./Types.md#luteadapteroptions) 테이블입니다.
+> TTY 강제 지정, 능력 재정의, 스크립트 경로 포함 여부를 설정하는 [LuteAdapterOptions](../core/types.md#luteadapteroptions) 테이블입니다.
 
 #### Returns
 
 > `RuntimeAdapter`
-> `runtimeName`이 `"lute"`로 설정된 [RuntimeAdapter](./Types.md#runtimeadapter) 인스턴스입니다.
+> `runtimeName`이 `"lute"`로 설정된 [RuntimeAdapter](../core/types.md#runtimeadapter) 인스턴스입니다.
 
 `NO_COLOR` 환경 변수가 설정되어 있거나 `TERM=dumb`인 경우 기본적으로 `capabilities.ansi`를 `false`로 초기화합니다. Lute stdlib에서 네이티브 Raw Mode를 제공하지 않으므로 `setRawMode`는 `false`, `readRawByte`는 `nil`을 반환하며 `Select` 프롬프트는 자동으로 Line-Mode로 폴백합니다. `getTerminalSize`는 `COLUMNS` 및 `LINES` 환경 변수를 참조하고 미설정 시 `80x24` 기본값을 반환합니다.
 

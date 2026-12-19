@@ -25,7 +25,7 @@ Components.table ( options : TableOptions ) : string
 #### Parameters
 
 > `options : TableOptions`
-> 헤더, 행 데이터, 정렬, 테두리 스타일을 지정하는 [TableOptions](./Types.md#tableoptions) 테이블입니다.
+> 헤더, 행 데이터, 정렬, 테두리 스타일을 지정하는 [TableOptions](../core/types.md#tableoptions) 테이블입니다.
 
 #### Returns
 
@@ -49,7 +49,7 @@ Components.panel ( options : PanelOptions ) : string
 #### Parameters
 
 > `options : PanelOptions`
-> 본문 내용, 제목, 테두리, 패딩, 너비, 정렬을 지정하는 [PanelOptions](./Types.md#paneloptions) 테이블입니다.
+> 본문 내용, 제목, 테두리, 패딩, 너비, 정렬을 지정하는 [PanelOptions](../core/types.md#paneloptions) 테이블입니다.
 
 #### Returns
 
@@ -73,7 +73,7 @@ Components.divider ( options : DividerOptions? ) : string
 #### Parameters
 
 > `options : DividerOptions?`
-> 라벨, 전체 너비, 채움 문자, 라벨 정렬을 지정하는 [DividerOptions](./Types.md#divideroptions) 테이블입니다.
+> 라벨, 전체 너비, 채움 문자, 라벨 정렬을 지정하는 [DividerOptions](../core/types.md#divideroptions) 테이블입니다.
 
 #### Returns
 
@@ -97,7 +97,7 @@ Components.list ( options : ListOptions ) : string
 #### Parameters
 
 > `options : ListOptions`
-> 항목 배열, 순서 여부, 기호, 들여쓰기를 지정하는 [ListOptions](./Types.md#listoptions) 테이블입니다.
+> 항목 배열, 순서 여부, 기호, 들여쓰기를 지정하는 [ListOptions](../core/types.md#listoptions) 테이블입니다.
 
 #### Returns
 
@@ -112,7 +112,7 @@ Components.list ( options : ListOptions ) : string
 
 `Module: TUI`
 
-계층 구조([TreeNode](./Types.md#treenode))를 유니코드 또는 ASCII 트리 다이어그램 문자열로 생성합니다.
+계층 구조([TreeNode](../core/types.md#treenode))를 유니코드 또는 ASCII 트리 다이어그램 문자열로 생성합니다.
 
 ```luau
 Components.tree ( options : TreeOptions ) : string
@@ -121,7 +121,7 @@ Components.tree ( options : TreeOptions ) : string
 #### Parameters
 
 > `options : TreeOptions`
-> 루트 노드와 ASCII 모드 여부를 지정하는 [TreeOptions](./Types.md#treeoptions) 테이블입니다.
+> 루트 노드와 ASCII 모드 여부를 지정하는 [TreeOptions](../core/types.md#treeoptions) 테이블입니다.
 
 #### Returns
 
@@ -145,7 +145,7 @@ Components.badge ( options : BadgeOptions ) : string
 #### Parameters
 
 > `options : BadgeOptions`
-> 배지 텍스트와 색상 변형(`variant`)을 지정하는 [BadgeOptions](./Types.md#badgeoptions) 테이블입니다.
+> 배지 텍스트와 색상 변형(`variant`)을 지정하는 [BadgeOptions](../core/types.md#badgeoptions) 테이블입니다.
 
 #### Returns
 

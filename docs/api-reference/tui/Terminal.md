@@ -16,7 +16,7 @@ order: 4
 
 `Module: TUI`
 
-어댑터와 출력 스트림을 바인딩한 [Terminal](./Types.md#terminal) 인스턴스를 생성합니다.
+어댑터와 출력 스트림을 바인딩한 [Terminal](../core/types.md#terminal) 인스턴스를 생성합니다.
 
 ```luau
 Terminal.new ( adapter : RuntimeAdapter, options : TerminalOptions? ) : Terminal
@@ -25,15 +25,15 @@ Terminal.new ( adapter : RuntimeAdapter, options : TerminalOptions? ) : Terminal
 #### Parameters
 
 > `adapter : RuntimeAdapter`
-> 입출력과 TTY 상태 조회를 위임할 [RuntimeAdapter](./Types.md#runtimeadapter) 인스턴스입니다.
+> 입출력과 TTY 상태 조회를 위임할 [RuntimeAdapter](../core/types.md#runtimeadapter) 인스턴스입니다.
 
 > `options : TerminalOptions?`
-> 대상 스트림(`"stdout"` 또는 `"stderr"`)을 지정하는 [TerminalOptions](./Types.md#terminaloptions) 테이블입니다. 기본 스트림은 `"stdout"`입니다.
+> 대상 스트림(`"stdout"` 또는 `"stderr"`)을 지정하는 [TerminalOptions](../core/types.md#terminaloptions) 테이블입니다. 기본 스트림은 `"stdout"`입니다.
 
 #### Returns
 
 > `Terminal`
-> 스트림 출력, 커서 제어, 리사이즈 리스너를 제공하는 [Terminal](./Types.md#terminal) 객체입니다.
+> 스트림 출력, 커서 제어, 리사이즈 리스너를 제공하는 [Terminal](../core/types.md#terminal) 객체입니다.
 
 ---
 
