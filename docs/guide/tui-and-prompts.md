@@ -7,7 +7,9 @@ order: 3
 This guide covers terminal text styling (`Style`), layout components (`Components`), progress indicators (`Progress`), and interactive prompts (`Prompts`, `Select`).  
 All UI modules check `isStdoutTTY()` and the `NO_COLOR` environment variable, automatically falling back to plain text when color output is not supported.
 
-> Tip: The standalone examples below instantiate `Kona.LuteAdapter.new()` directly, but inside a real CLI's `:action(args, opts, ctx)` handler, pass **`ctx.adapter` directly** instead of creating a new one so that your commands remain testable with `MockAdapter`.
+::: tip
+The standalone examples below instantiate `Kona.LuteAdapter.new()` directly, but inside a real CLI's `:action(args, opts, ctx)` handler, pass **`ctx.adapter` directly** instead of creating a new one so that your commands remain testable with `MockAdapter`.
+:::
 
 ## Text Styling (`Style`)
 

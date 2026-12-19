@@ -4,19 +4,13 @@ order: 2
 
 # ExecutionContext & Lifecycle
 
-`Module: Core`
-
-명령어 실행 시 전달되는 [ExecutionContext](./types.md#executioncontext), 취소 토큰([CancellationToken](./types.md#cancellationtoken)), 실행 엔진(`Executor`), 도움말(`HelpGenerator`), 진단(`Diagnostics`), 자동완성(`Completion`, `ShellScripts`) API 레퍼런스입니다.
-
----
+API reference for [ExecutionContext](./types.md#executioncontext) passed during command execution, cancellation tokens ([CancellationToken](./types.md#cancellationtoken)), the execution engine (`Executor`), help generation (`HelpGenerator`), diagnostics (`Diagnostics`), and shell completion (`Completion`, `ShellScripts`).
 
 ## Context Functions
 
 ### createCancellationToken
 
-`Module: Core`
-
-비동기 작업 및 생명주기 훅에서 실행 취소를 전파하기 위한 [CancellationToken](./types.md#cancellationtoken)을 생성합니다.
+Creates a [CancellationToken](./types.md#cancellationtoken) for propagating cancellation across async work and lifecycle hooks.
 
 ```luau
 Context.createCancellationToken ( ) : CancellationToken
@@ -24,18 +18,17 @@ Context.createCancellationToken ( ) : CancellationToken
 
 #### Returns
 
-> `CancellationToken`
-> `isCancelled()`, `cancel(reason?)`, `getReason()`, `onCancel(callback)` 메서드를 제공하는 취소 토큰입니다.
+- `CancellationToken`
 
-이미 취소된 토큰에 `onCancel(callback)`을 등록하면 즉시 `callback(reason)`이 호출됩니다.
+A cancellation token exposing `isCancelled()`, `cancel(reason?)`, `getReason()`, and `onCancel(callback)`.
 
----
+#### Note
+
+If `onCancel(callback)` is registered on an already-cancelled token, `callback(reason)` is invoked immediately.
 
 ### buildCommandChain
 
-`Module: Core`
-
-대상 커맨드 노드까지의 루트-대상 경로([CommandNode](./types.md#commandnode) 배열)를 생성합니다.
+Builds the root-to-target path (an array of [CommandNode](./types.md#commandnode)) up to the target command node.
 
 ```luau
 Context.buildCommandChain ( target : CommandNode ) : { CommandNode }
@@ -43,21 +36,21 @@ Context.buildCommandChain ( target : CommandNode ) : { CommandNode }
 
 #### Parameters
 
-> `target : CommandNode`
-> 경로를 계산할 대상 [CommandNode](./types.md#commandnode)입니다.
+- `target : CommandNode`
+
+The target [CommandNode](./types.md#commandnode) to compute the path for.
 
 #### Returns
 
-> `{ CommandNode }`
-> 루트 커맨드가 첫 번째 원소, `target`이 마지막 원소인 배열입니다.
+- `{ CommandNode }`
+
+An array with the root command as the first element and `target` as the last element.
 
 ---
 
 ### new
 
-`Module: Core`
-
-주어진 초기화 옵션으로 [ExecutionContext](./types.md#executioncontext) 인스턴스를 생성합니다.
+Creates an [ExecutionContext](./types.md#executioncontext) instance from the given initialization options.
 
 ```luau
 Context.new ( init : ContextInit ) : ExecutionContext
@@ -65,23 +58,17 @@ Context.new ( init : ContextInit ) : ExecutionContext
 
 #### Parameters
 
-> `init : ContextInit`
-> 대상 커맨드, 파싱된 `args`/`options`, `adapter`, `cancellation` 등을 포함한 초기화 테이블입니다.
+- `init : ContextInit`: An initialization table containing the target command, parsed `args`/`options`, `adapter`, `cancellation`, and related fields.
 
 #### Returns
 
-> `ExecutionContext`
-> 핸들러 및 훅에서 사용하는 실행 컨텍스트 객체입니다.
-
----
+- `ExecutionContext`: The execution context object used inside handlers and hooks.
 
 ## Executor Functions
 
 ### execute
 
-`Module: Core`
-
-루트 커맨드와 어댑터를 받아 내장 플래그 처리, 파싱·검증, 훅 실행, 에러 처리, 종료 코드 결정까지 전체 CLI 생명주기를 실행합니다.
+Takes a root command and an adapter to execute the full CLI lifecycle: built-in flag handling, parsing/validation, hook execution, error handling, and exit code resolution.
 
 ```luau
 Executor.execute ( root : CommandNode, adapter : RuntimeAdapter, options : ExecuteOptions? ) : ExecutionResult<{ [string]: unknown }, { [string]: unknown }>
@@ -89,31 +76,23 @@ Executor.execute ( root : CommandNode, adapter : RuntimeAdapter, options : Execu
 
 #### Parameters
 
-> `root : CommandNode`
-> 실행할 루트 커맨드 노드입니다.
-
-> `adapter : RuntimeAdapter`
-> 인자 조회, 표준 입출력, 종료에 사용할 [RuntimeAdapter](./types.md#runtimeadapter) 인스턴스입니다.
-
-> `options : ExecuteOptions?`
-> `cancellation` 토큰 및 `autoExit`(기본값 `true`) 여부를 지정하는 [ExecuteOptions](./types.md#executeoptions) 테이블입니다.
+- `root : CommandNode`: The root command node to execute.
+- `adapter : RuntimeAdapter`: The [RuntimeAdapter](./types.md#runtimeadapter) instance used for reading arguments, standard I/O, and exiting.
+- `options : ExecuteOptions?`: An [ExecuteOptions](./types.md#executeoptions) table specifying the `cancellation` token and whether `autoExit` is enabled (defaults to `true`).
 
 #### Returns
 
-> `ExecutionResult<{ [string]: unknown }, { [string]: unknown }>`
-> 실행 성공 여부, 종료 코드, 파싱 결과, 에러 목록, 취소/조기종료/도움말/버전 표시 플래그를 담은 [ExecutionResult](./types.md#executionresult) 객체입니다.
+- `ExecutionResult<{ [string]: unknown }, { [string]: unknown }>`: An [ExecutionResult](./types.md#executionresult) object containing execution success, exit code, parse results, error list, and cancellation/early-exit/help/version flags.
 
-`before` → `action` → `after` 순서로 실행되며, `before` 훅이 `false`를 반환하거나 `ctx.exit(code)`가 호출되면 조기 종료됩니다. 핸들러가 `{ await: (self) -> unknown }` 형태를 반환하면 자동으로 `:await()`를 호출해 완료를 대기합니다. 예외 발생 시 `target`에서 `root` 역순으로 `onError` 훅을 탐색합니다.
+#### Note
 
----
+Executes in the order `before` → `action` → `after`. Execution exits early if a `before` hook returns `false` or `ctx.exit(code)` is called. If a `before` hook returns an object matching `{ await: (self) -> unknown }`, `:await()` is automatically called to wait for completion. When an error is thrown, `onError` hooks are searched in reverse order from `target` to `root`.
 
 ## HelpGenerator & Diagnostics Functions
 
 ### generateUsage / generateHelp / toMarkdown / toManPage / collectVisibleOptions / collectVisibleChildren
 
-`Module: Core`
-
-커맨드 노드의 사용법 문자열, 터미널 도움말, Markdown 문서, Unix Man Page 생성 및 표시 가능한 옵션/서브커맨드 수집을 수행합니다.
+Generates usage strings, terminal help, Markdown documentation, and Unix man pages for command nodes, and collects visible options/subcommands.
 
 ```luau
 HelpGenerator.generateUsage ( cmd : CommandNode ) : string
@@ -124,15 +103,13 @@ HelpGenerator.collectVisibleOptions ( cmd : CommandNode ) : { StoredOption }
 HelpGenerator.collectVisibleChildren ( cmd : CommandNode ) : { CommandNode }
 ```
 
-`generateHelp`는 `customHelp`가 설정되어 있으면 해당 문자열을 반환하고, 아니면 헤더(루트 커맨드인 경우 버전 포함)·설명·Usage·그룹별 서브커맨드·인자·옵션(상속된 전역 옵션 및 `-h`/`-V` 포함)·예제·노트를 조합해 반환합니다.
+`generateHelp` returns `customHelp` directly if configured; otherwise it composes the header (including version for the root command), description, Usage, grouped subcommands, arguments, options (including inherited global options and `-h`/`-V`), examples, and notes.
 
 ---
 
 ### levenshtein / suggest / formatError / formatErrors
 
-`Module: Core`
-
-오타 유사도 계산 및 구조화된 에러([StructuredError](./types.md#structurederror)) 포맷팅을 수행합니다.
+Calculates typo similarity and formats structured errors ([StructuredError](./types.md#structurederror)).
 
 ```luau
 Diagnostics.levenshtein ( a : string, b : string ) : number
@@ -141,17 +118,13 @@ Diagnostics.formatError ( err : StructuredError, cmd : CommandNode, root : Comma
 Diagnostics.formatErrors ( errors : { StructuredError }, cmd : CommandNode, root : CommandNode? ) : string
 ```
 
-`UnknownCommand` 및 `UnknownOption` 발생 시 `suggest`를 사용해 `"Did you mean '...'?"` 힌트와 Usage 안내를 출력합니다.
-
----
+When `UnknownCommand` or `UnknownOption` occurs, `suggest` is used to display a `"Did you mean '...'?"` hint along with usage guidance.
 
 ## Completion & ShellScripts Functions
 
 ### static / dynamic / file / directory
 
-`Module: Core`
-
-옵션이나 인자의 `complete` 필드에 전달할 [CompletionProvider](./types.md#completionprovider) 객체를 생성하는 헬퍼 함수입니다.
+Helper functions that create [CompletionProvider](./types.md#completionprovider) objects for the `complete` field on options and arguments.
 
 ```luau
 Completion.static ( values : { CompletionSuggestion } ) : CompletionProvider
@@ -164,9 +137,7 @@ Completion.directory ( ) : CompletionProvider
 
 ### analyze / complete
 
-`Module: Core`
-
-현재 입력 토큰과 커서 위치를 분석하여 [CompletionContext](./types.md#completioncontext) 또는 후보 목록([CompletionResult](./types.md#completionresult))을 반환합니다.
+Analyzes the current input tokens and cursor position, returning a [CompletionContext](./types.md#completioncontext) or candidate list ([CompletionResult](./types.md#completionresult)).
 
 ```luau
 Completion.analyze ( target : CommandNode | HasAsNode, inputTokens : { string }, cursorIndex : number?, includeHidden : boolean? ) : CompletionContext
@@ -177,9 +148,7 @@ Completion.complete ( target : CommandNode | HasAsNode, inputTokens : { string }
 
 ### attach / generate / getInstructions / formatOutput
 
-`Module: Core`
-
-루트 커맨드에 자동완성 엔드포인트(`__complete`)와 셸 스크립트 생성 커맨드(`completion`)를 부착하거나, 셸별 완성 스크립트를 생성합니다.
+Attaches the completion endpoint (`__complete`) and shell script generator command (`completion`) to a root command, or generates shell-specific completion scripts.
 
 ```luau
 ShellScripts.attach<TArgs, TOptions> ( root : Command<TArgs, TOptions> | Subcommand, options : AttachCompletionOptions? ) : Command<TArgs, TOptions> | Subcommand
@@ -188,5 +157,5 @@ ShellScripts.getInstructions ( target : CommandNode | HasAsNode, shell : ShellTy
 ShellScripts.formatOutput ( result : CompletionResult, includeDescriptions : boolean? ) : string
 ```
 
-`ShellScripts.generate`는 `"bash"`, `"zsh"`, `"fish"`, `"powershell"`을 지원하며, 지원하지 않는 셸 이름이 전달되면 `error()`를 발생시킵니다.
+`ShellScripts.generate` supports `"bash"`, `"zsh"`, `"fish"`, and `"powershell"`, and raises an `error()` if an unsupported shell name is provided.
 

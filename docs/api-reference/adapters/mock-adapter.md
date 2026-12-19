@@ -4,19 +4,13 @@ order: 3
 
 # MockAdapter
 
-`Module: Adapters`
-
-자식 프로세스를 생성하지 않고 `stdout`/`stderr` 버퍼, `exitCode`, 가상 `stdin` 입력을 메모리에서 제어할 수 있는 테스트 전용 어댑터입니다.
-
----
+A test-only adapter that controls `stdout`/`stderr` buffers, `exitCode`, and virtual `stdin` input in memory without spawning a child process.
 
 ## Functions
 
 ### new
 
-`Module: Adapters`
-
-테스트용 [MockAdapter](../core/types.md#mockadapter) 인스턴스를 생성합니다.
+Creates a [MockAdapter](../core/types.md#mockadapter) instance for testing.
 
 ```luau
 MockAdapter.new ( options : MockAdapterOptions? ) : MockAdapter
@@ -24,27 +18,23 @@ MockAdapter.new ( options : MockAdapterOptions? ) : MockAdapter
 
 #### Parameters
 
-> `options : MockAdapterOptions?`
-> 초기 CLI 인자, 환경 변수, TTY 상태, 가상 입력 큐 등을 지정하는 [MockAdapterOptions](../core/types.md#mockadapteroptions) 테이블입니다.
+- `options : MockAdapterOptions?`: A [MockAdapterOptions](../core/types.md#mockadapteroptions) table specifying initial CLI arguments, environment variables, TTY state, virtual input queues, and more.
 
 #### Returns
 
-> `MockAdapter`
-> [RuntimeAdapter](../core/types.md#runtimeadapter) 인터페이스와 테스트 검증용 헬퍼 메서드를 모두 포함한 인스턴스입니다.
+- `MockAdapter`: An instance implementing the full [RuntimeAdapter](../core/types.md#runtimeadapter) interface along with helper methods for test assertions.
 
-기본적으로 `isTTY`는 `false`, `cwd`는 `"/"`, `terminalSize`는 `80x24`로 초기화됩니다. `capabilities` 중 `rawMode`, `terminalResize`, `ttyDetection`, `interactiveInput`은 기본 `true`이며 `ansi`는 `stdoutTTY` 값을 따릅니다.
+#### Note
 
----
+By default, `isTTY` is initialized to `false`, `cwd` to `"/"`, and `terminalSize` to `80x24`. In `capabilities`, `rawMode`, `terminalResize`, `ttyDetection`, and `interactiveInput` default to `true`, while `ansi` follows the `stdoutTTY` value.
 
 ## Inspection & Control Methods
 
-`MockAdapter` 인스턴스는 [RuntimeAdapter](../core/types.md#runtimeadapter)의 모든 메서드 외에 아래 테스트 전용 메서드를 제공합니다.
+In addition to all [RuntimeAdapter](../core/types.md#runtimeadapter) methods, a `MockAdapter` instance provides the following test-only methods.
 
 ### getStdout
 
-`Module: Adapters`
-
-누적된 표준 출력(`stdout`) 전체 문자열을 반환합니다.
+Returns the entire accumulated standard output (`stdout`) string.
 
 ```luau
 MockAdapter.getStdout ( ) : string
@@ -52,16 +42,13 @@ MockAdapter.getStdout ( ) : string
 
 #### Returns
 
-> `string`
-> `writeStdout`으로 기록된 모든 문자열을 연결한 결과입니다.
+- `string`: The concatenated result of all strings written via `writeStdout`.
 
 ---
 
 ### getStderr
 
-`Module: Adapters`
-
-누적된 표준 에러(`stderr`) 전체 문자열을 반환합니다.
+Returns the entire accumulated standard error (`stderr`) string.
 
 ```luau
 MockAdapter.getStderr ( ) : string
@@ -69,16 +56,13 @@ MockAdapter.getStderr ( ) : string
 
 #### Returns
 
-> `string`
-> `writeStderr`로 기록된 모든 문자열을 연결한 결과입니다.
+- `string`: The concatenated result of all strings written via `writeStderr`.
 
 ---
 
 ### getStdoutLines
 
-`Module: Adapters`
-
-누적된 표준 출력(`stdout`)을 줄바꿈 기준으로 분리한 문자열 배열을 반환합니다.
+Returns the accumulated standard output (`stdout`) split into an array of strings by newline.
 
 ```luau
 MockAdapter.getStdoutLines ( ) : { string }
@@ -86,16 +70,13 @@ MockAdapter.getStdoutLines ( ) : { string }
 
 #### Returns
 
-> `{ string }`
-> 빈 출력일 경우 빈 배열 `{}`을 반환하며, 마지막 후행 빈 줄은 제거됩니다.
+- `{ string }`: Returns an empty array `{}` when there is no output, with the final trailing empty line removed.
 
 ---
 
 ### getStderrLines
 
-`Module: Adapters`
-
-누적된 표준 에러(`stderr`)를 줄바꿈 기준으로 분리한 문자열 배열을 반환합니다.
+Returns the accumulated standard error (`stderr`) split into an array of strings by newline.
 
 ```luau
 MockAdapter.getStderrLines ( ) : { string }
@@ -103,16 +84,13 @@ MockAdapter.getStderrLines ( ) : { string }
 
 #### Returns
 
-> `{ string }`
-> 빈 출력일 경우 빈 배열 `{}`을 반환하며, 마지막 후행 빈 줄은 제거됩니다.
+- `{ string }`: Returns an empty array `{}` when there is no output, with the final trailing empty line removed.
 
 ---
 
 ### getExitCode
 
-`Module: Adapters`
-
-`exit(code)`가 호출되었을 때 기록된 종료 코드를 반환합니다.
+Returns the exit code recorded when `exit(code)` was called.
 
 ```luau
 MockAdapter.getExitCode ( ) : number?
@@ -120,16 +98,13 @@ MockAdapter.getExitCode ( ) : number?
 
 #### Returns
 
-> `number?`
-> `exit`가 호출된 적이 없으면 `nil`을 반환합니다.
+- `number?`: Returns `nil` if `exit` has never been called.
 
 ---
 
 ### hasExited
 
-`Module: Adapters`
-
-`exit` 메서드가 한 번 이상 호출되었는지 여부를 반환합니다.
+Returns whether the `exit` method has been called at least once.
 
 ```luau
 MockAdapter.hasExited ( ) : boolean
@@ -137,16 +112,13 @@ MockAdapter.hasExited ( ) : boolean
 
 #### Returns
 
-> `boolean`
-> 종료 코드가 기록되어 있으면 `true`를 반환합니다.
+- `boolean`: Returns `true` if an exit code has been recorded.
 
 ---
 
 ### isRawMode
 
-`Module: Adapters`
-
-현재 가상 Raw Mode 활성화 상태를 반환합니다.
+Returns the current virtual raw mode activation state.
 
 ```luau
 MockAdapter.isRawMode ( ) : boolean
@@ -154,16 +126,13 @@ MockAdapter.isRawMode ( ) : boolean
 
 #### Returns
 
-> `boolean`
-> `setRawMode(true)`로 활성화된 상태면 `true`를 반환합니다.
+- `boolean`: Returns `true` if raw mode is enabled via `setRawMode(true)`.
 
 ---
 
 ### pushStdinLine
 
-`Module: Adapters`
-
-`readLine()` 호출 시 순서대로 소비될 가상 입력 줄을 큐에 추가합니다.
+Appends a virtual input line to the queue to be consumed sequentially by `readLine()`.
 
 ```luau
 MockAdapter.pushStdinLine ( line : string ) : ()
@@ -171,21 +140,17 @@ MockAdapter.pushStdinLine ( line : string ) : ()
 
 #### Parameters
 
-> `line : string`
-> 가상 `stdin` 큐의 끝에 추가할 한 줄 문자열입니다.
+- `line : string`: A single line string to append to the end of the virtual `stdin` queue.
 
 #### Returns
 
-> `()`
-> 반환값이 없습니다.
+- `()`: Returns nothing.
 
 ---
 
 ### pushRawByte
 
-`Module: Adapters`
-
-`readRawByte()` 호출 시 순서대로 소비될 바이트 값을 큐에 추가합니다.
+Appends a byte value to the queue to be consumed sequentially by `readRawByte()`.
 
 ```luau
 MockAdapter.pushRawByte ( byte : number ) : ()
@@ -193,21 +158,17 @@ MockAdapter.pushRawByte ( byte : number ) : ()
 
 #### Parameters
 
-> `byte : number`
-> 가상 Raw 바이트 큐의 끝에 추가할 ASCII/바이트 정수입니다.
+- `byte : number`: An ASCII/byte integer to append to the end of the virtual raw byte queue.
 
 #### Returns
 
-> `()`
-> 반환값이 없습니다.
+- `()`: Returns nothing.
 
 ---
 
 ### setEnv
 
-`Module: Adapters`
-
-테스트 중 특정 환경 변수의 값을 설정하거나 제거합니다.
+Sets or removes a specific environment variable during a test.
 
 ```luau
 MockAdapter.setEnv ( key : string, value : string? ) : ()
@@ -215,24 +176,18 @@ MockAdapter.setEnv ( key : string, value : string? ) : ()
 
 #### Parameters
 
-> `key : string`
-> 설정할 환경 변수 키입니다.
-
-> `value : string?`
-> 설정할 값입니다. `nil`을 전달하면 해당 환경 변수를 삭제합니다.
+- `key : string`: The environment variable key to set.
+- `value : string?`: The value to assign. Passing `nil` deletes the environment variable.
 
 #### Returns
 
-> `()`
-> 반환값이 없습니다.
+- `()`: Returns nothing.
 
 ---
 
 ### setTerminalSize
 
-`Module: Adapters`
-
-가상 터미널의 가로·세로 크기를 변경합니다.
+Changes the width and height of the virtual terminal.
 
 ```luau
 MockAdapter.setTerminalSize ( size : TerminalSize ) : ()
@@ -240,23 +195,19 @@ MockAdapter.setTerminalSize ( size : TerminalSize ) : ()
 
 #### Parameters
 
-> `size : TerminalSize`
-> 변경할 [TerminalSize](../core/types.md#terminalsize) 테이블입니다.
+- `size : TerminalSize`: The new [TerminalSize](../core/types.md#terminalsize) table to apply.
 
 #### Returns
 
-> `()`
-> 반환값이 없습니다.
+- `()`: Returns nothing.
 
-`Terminal:checkResize()` 및 `Terminal:onResize()` 테스트 시 리사이즈 이벤트를 시뮬레이션하는 데 사용합니다.
+#### Note
 
----
+Used to simulate resize events when testing `Terminal:checkResize()` and `Terminal:onResize()`.
 
 ### reset
 
-`Module: Adapters`
-
-출력 버퍼, 종료 코드, Raw Mode 상태 및 터미널 크기를 초기 생성 상태로 되돌립니다.
+Resets the output buffers, exit code, raw mode state, and terminal size back to their initial creation state.
 
 ```luau
 MockAdapter.reset ( ) : ()
@@ -264,7 +215,8 @@ MockAdapter.reset ( ) : ()
 
 #### Returns
 
-> `()`
-> 반환값이 없습니다.
+- `()`: Returns nothing.
 
-`stdoutBuffer`, `stderrBuffer`, `exitCode`, `rawModeEnabled`를 초기화하고 터미널 크기를 생성 시점의 `initialSize`로 복구합니다.
+#### Note
+
+Clears `stdoutBuffer`, `stderrBuffer`, `exitCode`, and `rawModeEnabled`, and restores the terminal size to the `initialSize` captured at creation time.

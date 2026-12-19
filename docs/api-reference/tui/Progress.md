@@ -4,19 +4,13 @@ order: 3
 
 # Progress
 
-`Module: TUI`
-
-비동기/다단계 작업의 진행 상태를 터미널에 시각적으로 표시하는 스피너, 프로그레스 바, 태스크 상태 추적기, 멀티스텝 진행 표시기 모듈입니다.
-
----
+A module providing spinners, progress bars, task status trackers, and multi-step progress indicators for visually displaying async and multi-step work in the terminal.
 
 ## Functions
 
 ### spinner
 
-`Module: TUI`
-
-회전 애니메이션 프레임과 완료 상태 심볼(`✔`, `✖`, `⚠`, `ℹ`)을 출력하는 [Spinner](../core/types.md#spinner) 인스턴스를 생성합니다.
+Creates a [Spinner](../core/types.md#spinner) instance that renders rotating animation frames and completion symbols (`✔`, `✖`, `⚠`, `ℹ`).
 
 ```luau
 Progress.spinner ( adapter : RuntimeAdapter, options : SpinnerOptions? ) : Spinner
@@ -24,26 +18,20 @@ Progress.spinner ( adapter : RuntimeAdapter, options : SpinnerOptions? ) : Spinn
 
 #### Parameters
 
-> `adapter : RuntimeAdapter`
-> 출력과 TTY 감지에 사용할 [RuntimeAdapter](../core/types.md#runtimeadapter) 인스턴스입니다.
-
-> `options : SpinnerOptions?`
-> 초기 텍스트, 프리셋(`"dots" | "line" | "arc"`), 커스텀 프레임 등을 지정하는 [SpinnerOptions](../core/types.md#spinneroptions) 테이블입니다.
+- `adapter : RuntimeAdapter`: The [RuntimeAdapter](../core/types.md#runtimeadapter) instance used for output and TTY detection.
+- `options : SpinnerOptions?`: A [SpinnerOptions](../core/types.md#spinneroptions) table specifying initial text, preset (`"dots" | "line" | "arc"`), custom frames, etc.
 
 #### Returns
 
-> `Spinner`
-> `start`, `tick`, `setText`, `succeed`, `fail`, `warn`, `info`, `stop`, `isRunning`, `spinWhile` 메서드를 제공하는 [Spinner](../core/types.md#spinner) 객체입니다.
+- `Spinner`: A [Spinner](../core/types.md#spinner) object providing `start`, `tick`, `setText`, `succeed`, `fail`, `warn`, `info`, `stop`, `isRunning`, and `spinWhile` methods.
 
-`term:supportsAnsi()`가 `true`이면 커서를 숨기고 현재 줄을 덮어쓰며 프레임을 갱신합니다. 비-TTY 환경에서는 `start()` 시 `"... <text>"`를 한 줄 출력하고, 종료 메서드 호출 시 결과 줄만 출력합니다. `spinWhile(work, text?)`는 `pcall`로 작업을 감싸 성공 시 `succeed()`, 예외 시 `fail()`을 호출하고 에러를 재전파합니다.
+#### Note
 
----
+When `term:supportsAnsi()` is `true`, the cursor is hidden and frames overwrite the current line. In non-TTY environments, `start()` prints `"... <text>"` on a single line, and finishing methods print only the result line. `spinWhile(work, text?)` wraps `work` in `pcall`, calling `succeed()` on success or `fail()` on error before re-throwing the error.
 
 ### bar
 
-`Module: TUI`
-
-진행률 백분율, 카운트, 남은 예상 시간(ETA)을 표시하는 [ProgressBar](../core/types.md#progressbar) 인스턴스를 생성합니다.
+Creates a [ProgressBar](../core/types.md#progressbar) instance displaying completion percentage, count, and estimated time remaining (ETA).
 
 ```luau
 Progress.bar ( adapter : RuntimeAdapter, options : ProgressBarOptions ) : ProgressBar
@@ -51,26 +39,20 @@ Progress.bar ( adapter : RuntimeAdapter, options : ProgressBarOptions ) : Progre
 
 #### Parameters
 
-> `adapter : RuntimeAdapter`
-> 출력과 TTY 감지에 사용할 [RuntimeAdapter](../core/types.md#runtimeadapter) 인스턴스입니다.
-
-> `options : ProgressBarOptions`
-> 전체 작업량(`total`, 최소 `1`), 너비, 제목, ETA 표시 여부 등을 지정하는 [ProgressBarOptions](../core/types.md#progressbaroptions) 테이블입니다.
+- `adapter : RuntimeAdapter`: The [RuntimeAdapter](../core/types.md#runtimeadapter) instance used for output and TTY detection.
+- `options : ProgressBarOptions`: A [ProgressBarOptions](../core/types.md#progressbaroptions) table specifying total units (`total`, minimum `1`), width, title, ETA display, etc.
 
 #### Returns
 
-> `ProgressBar`
-> `update`, `increment`, `finish`, `getProgress` 메서드를 제공하는 [ProgressBar](../core/types.md#progressbar) 객체입니다.
+- `ProgressBar`: A [ProgressBar](../core/types.md#progressbar) object providing `update`, `increment`, `finish`, and `getProgress` methods.
 
-ANSI를 지원하지 않는 비-TTY 환경에서는 매 업데이트마다 줄을 출력하지 않고 25% 단위 마일스톤(0%, 25%, 50%, 75%, 100%)에 도달할 때만 로그를 출력합니다.
+#### Note
 
----
+In non-TTY environments without ANSI support, logs are only printed at 25% milestones (0%, 25%, 50%, 75%, 100%) instead of on every update.
 
 ### taskStatus
 
-`Module: TUI`
-
-고유 ID 기반의 작업 목록을 관리하고 상태 변경 시 심볼(`○`, `◐`, `✔`, `✖`, `↷`)을 출력하는 [TaskStatus](../core/types.md#taskstatus) 추적기를 생성합니다.
+Creates a [TaskStatus](../core/types.md#taskstatus) tracker that manages a list of tasks by unique ID and prints status symbols (`○`, `◐`, `✔`, `✖`, `↷`) on state changes.
 
 ```luau
 Progress.taskStatus ( adapter : RuntimeAdapter, options : TaskStatusOptions? ) : TaskStatus
@@ -78,26 +60,20 @@ Progress.taskStatus ( adapter : RuntimeAdapter, options : TaskStatusOptions? ) :
 
 #### Parameters
 
-> `adapter : RuntimeAdapter`
-> 출력에 사용할 [RuntimeAdapter](../core/types.md#runtimeadapter) 인스턴스입니다.
-
-> `options : TaskStatusOptions?`
-> 출력 스트림, 스타일러, 터미널 객체를 지정하는 [TaskStatusOptions](../core/types.md#taskstatusoptions) 테이블입니다.
+- `adapter : RuntimeAdapter`: The [RuntimeAdapter](../core/types.md#runtimeadapter) instance used for output.
+- `options : TaskStatusOptions?`: A [TaskStatusOptions](../core/types.md#taskstatusoptions) table specifying the output stream, styler, and terminal object.
 
 #### Returns
 
-> `TaskStatus`
-> `addTask`, `startTask`, `completeTask`, `failTask`, `skipTask`, `getTasks`, `render` 메서드를 제공하는 [TaskStatus](../core/types.md#taskstatus) 객체입니다.
+- `TaskStatus`: A [TaskStatus](../core/types.md#taskstatus) object providing `addTask`, `startTask`, `completeTask`, `failTask`, `skipTask`, `getTasks`, and `render` methods.
 
-`startTask`, `completeTask`, `failTask`, `skipTask` 호출 시 해당 작업의 상태를 갱신하고 즉시 터미널에 한 줄을 출력하며, `render()`로 전체 목록의 스냅샷 문자열을 얻을 수 있습니다.
+#### Note
 
----
+Calling `startTask`, `completeTask`, `failTask`, or `skipTask` updates the task's state and immediately prints a line to the terminal. `render()` returns a snapshot string of the entire list.
 
 ### multiStep
 
-`Module: TUI`
-
-순차적인 단계 목록(`[1/N]`)을 따라 진행 상태를 출력하는 [MultiStepProgress](../core/types.md#multistepprogress) 인스턴스를 생성합니다.
+Creates a [MultiStepProgress](../core/types.md#multistepprogress) instance that displays progress across a sequential list of steps (`[1/N]`).
 
 ```luau
 Progress.multiStep ( adapter : RuntimeAdapter, options : MultiStepOptions ) : MultiStepProgress
@@ -105,15 +81,13 @@ Progress.multiStep ( adapter : RuntimeAdapter, options : MultiStepOptions ) : Mu
 
 #### Parameters
 
-> `adapter : RuntimeAdapter`
-> 출력에 사용할 [RuntimeAdapter](../core/types.md#runtimeadapter) 인스턴스입니다.
-
-> `options : MultiStepOptions`
-> 단계 이름 배열(`steps`)과 출력 옵션을 담은 [MultiStepOptions](../core/types.md#multistepoptions) 테이블입니다.
+- `adapter : RuntimeAdapter`: The [RuntimeAdapter](../core/types.md#runtimeadapter) instance used for output.
+- `options : MultiStepOptions`: A [MultiStepOptions](../core/types.md#multistepoptions) table containing the array of step names (`steps`) and output options.
 
 #### Returns
 
-> `MultiStepProgress`
-> `start`, `next`, `completeCurrent`, `failCurrent`, `finish`, `getCurrentStep` 메서드를 제공하는 [MultiStepProgress](../core/types.md#multistepprogress) 객체입니다.
+- `MultiStepProgress`: A [MultiStepProgress](../core/types.md#multistepprogress) object providing `start`, `next`, `completeCurrent`, `failCurrent`, `finish`, and `getCurrentStep` methods.
 
-`start()`는 1단계로 진입하며, 이후 `completeCurrent()` / `failCurrent()` 및 `next()`로 다음 단계로 진행합니다.
+#### Note
+
+`start()` enters step 1, and `completeCurrent()` / `failCurrent()` along with `next()` advance through subsequent steps.

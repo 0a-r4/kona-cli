@@ -4,9 +4,7 @@ order: 3
 
 # Types Reference
 
-Kona 프레임워크 전역(`src/core/Types.luau`, `src/adapters/`, `src/tui/`)에서 내보내는(`export type`) 모든 구조체와 옵션 테이블 명세입니다.
-
----
+A specification of all exported (`export type`) structures and option tables across the Kona framework (`src/core/Types.luau`, `src/adapters/`, `src/tui/`).
 
 ## Core & Command Types
 
@@ -177,7 +175,7 @@ export type ErrorKind =
 
 ### StructuredError
 
-`ParseError` 및 `ValidationError`는 `StructuredError`의 타입 별칭입니다.
+`ParseError` and `ValidationError` are type aliases for `StructuredError`.
 
 ```luau
 export type StructuredError = {
@@ -324,7 +322,7 @@ export type Subcommand = {
 	onError: (self: Subcommand, hook: ErrorHook) -> Subcommand,
 	parse: (self: Subcommand, rawArgs: { string }, env: EnvSource?) -> ParseResult<DefaultArgs, DefaultOptions>,
 	run: (self: Subcommand, adapterOrArgs: (RuntimeAdapter | { string })?, envOrOptions: (EnvSource | ExecuteOptions)?) -> ExecutionResult<DefaultArgs, DefaultOptions>,
-	-- CommandNode 호환 조회 메서드 + asNode: () -> CommandNode
+	-- CommandNode-compatible inspection methods + asNode: () -> CommandNode
 	asNode: () -> CommandNode,
 }
 
@@ -350,7 +348,7 @@ export type Command<TArgs, TOptions> = {
 	onError: (self: Command<TArgs, TOptions>, hook: ErrorHook) -> Command<TArgs, TOptions>,
 	parse: (self: Command<TArgs, TOptions>, rawArgs: { string }, env: EnvSource?) -> ParseResult<TArgs, TOptions>,
 	run: (self: Command<TArgs, TOptions>, adapterOrArgs: (RuntimeAdapter | { string })?, envOrOptions: (EnvSource | ExecuteOptions)?) -> ExecutionResult<TArgs, TOptions>,
-	-- CommandNode 호환 조회 메서드 + asNode: () -> CommandNode
+	-- CommandNode-compatible inspection methods + asNode: () -> CommandNode
 	asNode: () -> CommandNode,
 }
 ```
@@ -376,8 +374,6 @@ export type ValidatorOutput = {
 	errors: { ValidationError },
 }
 ```
-
----
 
 ## Execution & Completion Types
 
@@ -561,9 +557,6 @@ export type AttachCompletionOptions = {
 }
 ```
 
-
----
-
 ## Runtime Adapter Types
 
 ### RuntimeName / CapabilityName / RuntimeCapabilities / PartialCapabilities / TerminalSize
@@ -653,9 +646,6 @@ export type MockAdapter = RuntimeAdapter & {
 }
 ```
 
-
----
-
 ## TUI Types
 
 ### ColorLevel / StyleName / StyleChain / ThemeRole / ThemePreset / PartialThemePreset / ThemeInput / Styler / StylerOptions
@@ -673,7 +663,7 @@ export type StyleName =
 export type StyleChain = {
 	apply: (self: StyleChain, text: string) -> string,
 	paint: (self: StyleChain, text: string) -> string,
-	-- StyleName 메서드 및 fg256, bg256, rgb, bgRgb, hex, bgHex 체이닝 메서드
+	-- StyleName methods and fg256, bg256, rgb, bgRgb, hex, bgHex chaining methods
 }
 
 export type ThemeRole = "primary" | "secondary" | "success" | "warning" | "error" | "info" | "muted" | "border" | "highlight" | "title"

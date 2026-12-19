@@ -4,19 +4,13 @@ order: 1
 
 # Style
 
-`Module: TUI`
-
-ANSI 색상 코드 체이닝, 터미널 색상 지원 수준 감지, 시맨틱 테마 프리셋(`ThemePreset`)을 제공하는 스타일링 모듈입니다.
-
----
+A styling module providing ANSI color code chaining, terminal color capability detection, and semantic theme presets (`ThemePreset`).
 
 ## Functions
 
 ### detectColorLevel
 
-`Module: TUI`
-
-어댑터의 환경 변수(`NO_COLOR`, `COLORTERM`, `TERM_PROGRAM`, `TERM`)와 TTY 상태를 검사하여 지원하는 [ColorLevel](../core/types.md#colorlevel)을 반환합니다.
+Inspects the adapter's environment variables (`NO_COLOR`, `COLORTERM`, `TERM_PROGRAM`, `TERM`) and TTY status to return the supported [ColorLevel](../core/types.md#colorlevel).
 
 ```luau
 Style.detectColorLevel ( adapter : RuntimeAdapter ) : ColorLevel
@@ -24,23 +18,19 @@ Style.detectColorLevel ( adapter : RuntimeAdapter ) : ColorLevel
 
 #### Parameters
 
-> `adapter : RuntimeAdapter`
-> 색상 지원 여부를 판별할 [RuntimeAdapter](../core/types.md#runtimeadapter) 인스턴스입니다.
+- `adapter : RuntimeAdapter`: The [RuntimeAdapter](../core/types.md#runtimeadapter) instance used to detect color support.
 
 #### Returns
 
-> `ColorLevel`
-> `"none"`, `"16"`, `"256"`, `"truecolor"` 중 하나를 반환합니다.
+- `ColorLevel`: Returns one of `"none"`, `"16"`, `"256"`, or `"truecolor"`.
 
-`RuntimeAdapter.shouldUseColor(adapter)`가 `false`이면 `"none"`을 반환합니다. `COLORTERM=truecolor|24bit` 또는 지원 터미널 프로그램(`vscode`, `wezterm`, `iTerm.app` 등)이면 `"truecolor"`, `TERM`에 `256color`가 포함되면 `"256"`, 그 외에는 `"16"`을 반환합니다.
+#### Note
 
----
+Returns `"none"` if `RuntimeAdapter.shouldUseColor(adapter)` is `false`. Returns `"truecolor"` when `COLORTERM=truecolor|24bit` or in supported terminal programs (`vscode`, `wezterm`, `iTerm.app`, etc.), `"256"` when `TERM` contains `256color`, and `"16"` otherwise.
 
 ### createTheme
 
-`Module: TUI`
-
-기본 테마(`Style.DEFAULT_THEME`)에 사용자 정의 역할을 병합하여 완전한 [ThemePreset](../core/types.md#themepreset)을 생성합니다.
+Merges custom role overrides into the default theme (`Style.DEFAULT_THEME`) to produce a complete [ThemePreset](../core/types.md#themepreset).
 
 ```luau
 Style.createTheme ( overrides : PartialThemePreset? ) : ThemePreset
@@ -48,23 +38,19 @@ Style.createTheme ( overrides : PartialThemePreset? ) : ThemePreset
 
 #### Parameters
 
-> `overrides : PartialThemePreset?`
-> 재정의할 테마 역할별 [StyleName](../core/types.md#stylename) 배열을 담은 테이블입니다.
+- `overrides : PartialThemePreset?`: A table containing arrays of [StyleName](../core/types.md#stylename) values for the theme roles to override.
 
 #### Returns
 
-> `ThemePreset`
-> 모든 10개 시맨틱 역할(`primary`, `secondary`, `success`, `warning`, `error`, `info`, `muted`, `border`, `highlight`, `title`)이 채워진 테마 객체입니다.
+- `ThemePreset`: A theme object populated with all 10 semantic roles (`primary`, `secondary`, `success`, `warning`, `error`, `info`, `muted`, `border`, `highlight`, `title`).
 
-`overrides`에서 생략된 역할은 `Style.DEFAULT_THEME`의 기본 스타일 목록으로 채워집니다.
+#### Note
 
----
+Any role omitted from `overrides` is filled with the default style list from `Style.DEFAULT_THEME`.
 
 ### new
 
-`Module: TUI`
-
-지정된 옵션을 기반으로 독립적인 [Styler](../core/types.md#styler) 인스턴스를 생성합니다.
+Creates a standalone [Styler](../core/types.md#styler) instance configured with the given options.
 
 ```luau
 Style.new ( options : StylerOptions? ) : Styler
@@ -72,23 +58,19 @@ Style.new ( options : StylerOptions? ) : Styler
 
 #### Parameters
 
-> `options : StylerOptions?`
-> 활성화 여부(`enabled`), 색상 수준(`colorLevel`), 테마(`theme`)를 지정하는 [StylerOptions](../core/types.md#styleroptions) 테이블입니다.
+- `options : StylerOptions?`: A [StylerOptions](../core/types.md#styleroptions) table specifying `enabled`, `colorLevel`, and `theme`.
 
 #### Returns
 
-> `Styler`
-> 체이닝, 테마 역할 적용, 단축 색상 메서드를 제공하는 [Styler](../core/types.md#styler) 객체입니다.
+- `Styler`: A [Styler](../core/types.md#styler) object providing chaining, theme role application, and shorthand color methods.
 
-`enabled = false`이거나 `colorLevel = "none"`인 경우 모든 스타일 메서드는 ANSI 이스케이프 시퀀스를 삽입하지 않고 원본 문자열을 그대로 반환합니다.
+#### Note
 
----
+When `enabled = false` or `colorLevel = "none"`, all style methods return the original string unmodified without inserting ANSI escape sequences.
 
 ### fromAdapter
 
-`Module: TUI`
-
-어댑터의 색상 지원 수준을 자동 감지하여 초기화된 [Styler](../core/types.md#styler) 인스턴스를 생성합니다.
+Creates a [Styler](../core/types.md#styler) instance automatically initialized with the color level detected from the adapter.
 
 ```luau
 Style.fromAdapter ( adapter : RuntimeAdapter, theme : ThemeInput? ) : Styler
@@ -96,26 +78,20 @@ Style.fromAdapter ( adapter : RuntimeAdapter, theme : ThemeInput? ) : Styler
 
 #### Parameters
 
-> `adapter : RuntimeAdapter`
-> 색상 레벨 감지에 사용할 [RuntimeAdapter](../core/types.md#runtimeadapter) 인스턴스입니다.
-
-> `theme : ThemeInput?`
-> 적용할 [ThemePreset](../core/types.md#themepreset) 또는 [PartialThemePreset](../core/types.md#partialthemepreset)입니다.
+- `adapter : RuntimeAdapter`: The [RuntimeAdapter](../core/types.md#runtimeadapter) instance used to detect the color level.
+- `theme : ThemeInput?`: The [ThemePreset](../core/types.md#themepreset) or [PartialThemePreset](../core/types.md#partialthemepreset) to apply.
 
 #### Returns
 
-> `Styler`
-> 환경에 맞게 `enabled`와 `colorLevel`이 자동 설정된 [Styler](../core/types.md#styler) 객체입니다.
+- `Styler`: A [Styler](../core/types.md#styler) object with `enabled` and `colorLevel` automatically configured for the environment.
 
-내부적으로 `Style.detectColorLevel(adapter)`를 호출하여 `level ~= "none"`일 때만 ANSI 출력을 활성화합니다.
+#### Note
 
----
+Internally calls `Style.detectColorLevel(adapter)` and enables ANSI output only when `level ~= "none"`.
 
 ### stripAnsi
 
-`Module: TUI`
-
-문자열에서 모든 ANSI CSI 이스케이프 시퀀스를 제거한 순수 텍스트를 반환합니다.
+Removes all ANSI CSI escape sequences from a string and returns the plain text.
 
 ```luau
 Style.stripAnsi ( text : string ) : string
@@ -123,23 +99,19 @@ Style.stripAnsi ( text : string ) : string
 
 #### Parameters
 
-> `text : string`
-> ANSI 코드가 포함된 원본 문자열입니다.
+- `text : string`: The original string containing ANSI codes.
 
 #### Returns
 
-> `string`
-> 제어 시퀀스가 제거된 평문 문자열입니다.
+- `string`: The plain-text string with control sequences removed.
 
-테이블 너비 계산이나 비-ANSI 로그 저장 시 문자열을 정규화할 때 사용합니다.
+#### Note
 
----
+Used to normalize strings when calculating table column widths or writing non-ANSI logs.
 
 ### visibleLength
 
-`Module: TUI`
-
-ANSI 이스케이프 코드를 제외한 실제 화면상 표시 문자 길이(UTF-8 기준)를 반환합니다.
+Returns the visible display character length (UTF-8 based) excluding ANSI escape codes.
 
 ```luau
 Style.visibleLength ( text : string ) : number
@@ -147,23 +119,17 @@ Style.visibleLength ( text : string ) : number
 
 #### Parameters
 
-> `text : string`
-> 길이를 측정할 문자열입니다.
+- `text : string`: The string to measure.
 
 #### Returns
 
-> `number`
-> ANSI 코드를 제거한 뒤 `utf8.len`으로 계산한 문자 수입니다. 유효하지 않은 UTF-8 바이트가 포함된 경우 바이트 길이(`#plain`)로 폴백합니다.
-
----
+- `number`: The character count computed with `utf8.len` after stripping ANSI codes. Falls back to byte length (`#plain`) if invalid UTF-8 bytes are present.
 
 ## Styler & StyleChain Methods
 
 ### Styler:chain / Styler:style / Styler:role
 
-`Module: TUI`
-
-불변 스타일 체인([StyleChain](./Types.md#stylechain))을 시작하거나 테마 역할 스타일을 즉시 적용합니다.
+Starts an immutable style chain ([StyleChain](../core/types.md#stylechain)) or immediately applies a theme role style.
 
 ```luau
 Styler:chain ( ) : StyleChain
@@ -171,17 +137,17 @@ Styler:style ( ... : StyleName ) : StyleChain
 Styler:role ( role : ThemeRole, text : string ) : string
 ```
 
-`Styler`는 또한 `bold`, `dim`, `italic`, `underline`, `inverse`, `strikethrough`, `red`, `green`, `yellow`, `blue`, `magenta`, `cyan`, `white`, `gray`, `fg256`, `bg256`, `rgb`, `bgRgb`, `hex`, `bgHex` 단축 메서드를 직접 제공합니다.
+`Styler` also provides shorthand methods directly: `bold`, `dim`, `italic`, `underline`, `inverse`, `strikethrough`, `red`, `green`, `yellow`, `blue`, `magenta`, `cyan`, `white`, `gray`, `fg256`, `bg256`, `rgb`, `bgRgb`, `hex`, and `bgHex`.
+
+---
 
 ### StyleChain:apply / StyleChain:paint
 
-`Module: TUI`
-
-누적된 스타일 코드를 문자열 앞뒤에 감싸 최종 렌더링된 문자열을 반환합니다.
+Wraps a string with the accumulated style codes and returns the rendered string.
 
 ```luau
 StyleChain:apply ( text : string ) : string
 StyleChain:paint ( text : string ) : string
 ```
 
-`StyleChain`의 모든 스타일 메서드는 기존 체인을 변형하지 않고 새 체인을 반환합니다. `rgb`/`bgRgb`/`hex`/`bgHex`는 현재 `colorLevel`에 맞춰 Truecolor(24-bit), 256색, 16색으로 자동 다운샘플링됩니다.
+All style methods on `StyleChain` return a new chain without mutating the existing chain. `rgb`/`bgRgb`/`hex`/`bgHex` automatically downsample to truecolor (24-bit), 256-color, or 16-color based on the active `colorLevel`.

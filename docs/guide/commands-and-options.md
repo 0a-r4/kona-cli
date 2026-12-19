@@ -5,7 +5,9 @@ order: 3
 # Commands, Arguments, and Options
 
 This guide covers positional arguments (`:argument`), options (`:option`), automatic type coercion and validation rules, and building hierarchical subcommands (`forge build watch`).  
-> Note: Using `Command.new` instead of `Command.typed` lets you write commands quickly without type definitions, accessing values inside `:action` via `opts["optionName"]`.
+::: info
+Using `Command.new` instead of `Command.typed` lets you write commands quickly without type definitions, accessing values inside `:action` via `opts["optionName"]`.
+:::
 
 ## Positional and Variadic Arguments (`:argument`)
 
@@ -45,7 +47,9 @@ $ lute run copy.luau dist a.luau b.luau c.luau
 target=dist, count=3
 ```
 
-> Note: You cannot add another argument after a `variadic = true` argument, nor place a required argument (`required = true`) after an optional one (`required = false`).
+::: info
+You cannot add another argument after a `variadic = true` argument, nor place a required argument (`required = true`) after an optional one (`required = false`).
+:::
 
 ---
 

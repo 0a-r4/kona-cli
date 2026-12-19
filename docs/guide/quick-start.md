@@ -171,6 +171,19 @@ Usage:
 Run 'greet --help' for more information.
 ```
 
+## Building a Standalone Executable
+
+When you are ready to distribute your CLI, use Lute's built-in compiler to bundle your script and dependencies into a single standalone binary:
+
+```sh
+$ lute compile my-cli.luau --output my-cli
+```
+
+```sh
+$ ./my-cli World --loud
+HELLO, WORLD!
+```
+
 ---
 
 Reference: [Command Reference](../reference/Command.md)
