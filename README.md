@@ -2,7 +2,7 @@
 
 # Kona
 
-**CLI framework for Luau**
+**CLI Framework for Luau**
 
 **[Quick Start](https://0a-r4.github.io/kona-cli/guide/quick-start.html) · [API Reference](https://0a-r4.github.io/kona-cli/api-reference/)**
 
