@@ -1,39 +1,16 @@
 ---
 order: 2
 ---
+
 # Quick Start
 
 This guide walks you through installing Kona in your project and building a basic CLI (`greet`) that handles arguments and options.
 
 ## Installation
 
-This guide assumes you have the [Lute](https://lute.luau.org/) runtime installed. Install Kona using either **Lute's built-in package manager** or **Pesde**.
+This guide assumes you have the [Lute](https://lute.luau.org/) runtime installed. Install Kona using **Pesde**.
 
-### Option 1: Using Lute (`lute pkg`)
-
-Add Kona to your `pkg.luau` manifest:
-```luau
---!strict
-return {
-	name = "my-cli",
-	version = "0.1.0",
-	dependencies = {
-		kona = {
-			sourceKind = "github",
-			repo = "0a-r4/kona",
-			rev = "v0.1.0",
-		},
-	},
-}
-```
-
-Install the dependency:
-
-```sh
-$ lute pkg install
-```
-
-### Option 2: Using Pesde (`pesde`)
+### Using Pesde (`pesde`)
 
 Add Kona to your `pesde.toml`:
 
@@ -59,7 +36,7 @@ return {
 	luau = {
 		languagemode = "strict",
 		aliases = {
-			kona = "./lute_modules/kona/src", -- Or "./luau_packages/kona/src" if using Pesde
+			kona = "./luau_packages/kona/src",
 		},
 	},
 }
