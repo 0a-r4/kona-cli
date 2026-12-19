@@ -85,6 +85,63 @@ local function copyStringArray(arr: { string }): { string }
 	return out
 end
 
+local function createInlineAdapter(rawArgs: { string }, env: EnvSource?): RuntimeAdapter
+	local argsCopy = copyStringArray(rawArgs)
+	local envGetter = makeEnvGetter(env)
+	return {
+		runtimeName = "inline",
+		capabilities = {
+			ansi = false,
+			rawMode = false,
+			terminalResize = false,
+			ttyDetection = false,
+			interactiveInput = false,
+		},
+		getArgs = function(): { string }
+			return copyStringArray(argsCopy)
+		end,
+		getEnv = envGetter,
+		cwd = function(): string
+			return "/"
+		end,
+		exit = function(_code: number): () end,
+		writeStdout = function(_text: string): () end,
+		writeStderr = function(_text: string): () end,
+		isStdoutTTY = function(): boolean
+			return false
+		end,
+		isStderrTTY = function(): boolean
+			return false
+		end,
+		getTerminalSize = function(): { columns: number, rows: number }
+			return { columns = 80, rows = 24 }
+		end,
+		readLine = function(): string?
+			return nil
+		end,
+		setRawMode = function(_enabled: boolean): boolean
+			return false
+		end,
+		readRawByte = function(): number?
+			return nil
+		end,
+		spawn = function(fn: () -> ()): thread
+			local co = coroutine.create(fn)
+			local ok, err = coroutine.resume(co)
+			if not ok then
+				error(tostring(err))
+			end
+			return co
+		end,
+		wait = function(seconds: number?): number
+			if seconds == nil or seconds < 0 then
+				return 0
+			end
+			return seconds
+		end,
+	}
+end
+
 local function copyChoices<T>(choices: { T }?): { unknown }?
 	if choices == nil then
 		return nil
@@ -234,7 +291,7 @@ local function createNode(state: CommandState): CommandNode
 	return node
 end
 
-local nodeToState: { [CommandNode]: CommandState } = {}
+local nodeToState: { [CommandNode]: CommandState } = (setmetatable({}, { __mode = "k" }) :: unknown) :: { [CommandNode]: CommandState }
 
 local function attachChild(parentState: CommandState, childNode: CommandNode): ()
 	local parentNode = createNode(parentState)
@@ -645,32 +702,22 @@ local function wrapCommand<TArgs, TOptions>(state: CommandState): Command<TArgs,
 
 			local rawArgs = adapterOrArgs :: { string }
 			local env = envOrOptions :: EnvSource?
-			local res = Parser.parse(node, rawArgs, env)
-			if res.ok and res.command ~= nil and res.command:hasAction() then
-				local ctx: ActionContext = {
-					command = res.command,
-					parent = res.command:getParent(),
-					rawArgs = copyStringArray(rawArgs),
-					passthrough = res.passthrough,
-					matchedPath = res.matchedPath,
-					getEnv = makeEnvGetter(env),
-				}
-				res.command:invokeAction(res.args, res.options, ctx)
-			end
+			local inlineAdapter = createInlineAdapter(rawArgs, env)
+			local res = Executor.execute(node, inlineAdapter, { autoExit = false })
 			return {
 				ok = res.ok,
-				exitCode = if res.ok then 0 else 1,
+				exitCode = res.exitCode,
 				command = res.command,
 				args = (res.args :: unknown) :: TArgs,
 				options = (res.options :: unknown) :: TOptions,
 				passthrough = res.passthrough,
 				matchedPath = res.matchedPath,
 				errors = res.errors,
-				cancelled = false,
-				earlyExit = false,
-				helpShown = false,
-				versionShown = false,
-				runtimeError = nil,
+				cancelled = res.cancelled,
+				earlyExit = res.earlyExit,
+				helpShown = res.helpShown,
+				versionShown = res.versionShown,
+				runtimeError = res.runtimeError,
 			}
 		end,
 

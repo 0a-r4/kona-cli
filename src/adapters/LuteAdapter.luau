@@ -23,13 +23,20 @@ local function isLuaScriptPath(arg: string): boolean
 	return string.sub(lower, -5) == ".luau" or string.sub(lower, -4) == ".lua"
 end
 
+local function isLuteBinaryPath(path: string?): boolean
+	if path == nil or path == "" then
+		return false
+	end
+	local lower = string.lower(path)
+	local base = string.match(lower, "([^/\\]+)$") or lower
+	return base == "lute" or base == "lute.exe"
+end
+
 local function isLuteExecutable(arg: string, execPath: string?): boolean
 	if execPath ~= nil and execPath ~= "" and arg == execPath then
 		return true
 	end
-	local lower = string.lower(arg)
-	local base = string.match(lower, "([^/\\]+)$") or lower
-	return base == "lute" or base == "lute.exe"
+	return isLuteBinaryPath(arg)
 end
 
 local function stripTrailingNewline(line: string): string
@@ -75,12 +82,13 @@ function LuteAdapterModule.normalizeArgs(
 ): { string }
 	local startIndex = 1
 	local count = #rawArgs
+	local isCompiledBinary = execPath ~= nil and execPath ~= "" and not isLuteBinaryPath(execPath)
 
 	if startIndex <= count and isLuteExecutable(rawArgs[startIndex], execPath) then
 		startIndex += 1
 	end
 
-	local shouldStripScript = if stripFirstScript ~= nil then stripFirstScript else true
+	local shouldStripScript = if stripFirstScript ~= nil then stripFirstScript else (not isCompiledBinary)
 	if shouldStripScript and startIndex <= count and isLuaScriptPath(rawArgs[startIndex]) then
 		startIndex += 1
 	end
@@ -106,7 +114,7 @@ function LuteAdapterModule.new(options: LuteAdapterOptions?): RuntimeAdapter
 		interactiveInput = if capOverrides.interactiveInput ~= nil then capOverrides.interactiveInput else true,
 	})
 
-	local stripScript = not (opts.includeScriptArg == true)
+	local stripScript: boolean? = if opts.includeScriptArg == true then false else nil
 
 	local adapter: RuntimeAdapter = {
 		runtimeName = "lute",

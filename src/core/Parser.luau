@@ -76,6 +76,26 @@ local function findDefaultSubcommand(cmd: CommandNode): CommandNode?
 	return nil
 end
 
+local function findDefaultSubcommandChain(
+	startCmd: CommandNode,
+	predicate: (lookup: OptionLookup) -> boolean
+): ({ CommandNode }?, OptionLookup?)
+	local chain: { CommandNode } = {}
+	local curr = startCmd
+	while true do
+		local def = findDefaultSubcommand(curr)
+		if def == nil then
+			return nil, nil
+		end
+		table.insert(chain, def)
+		local candidateLookup = buildOptionLookup(def)
+		if predicate(candidateLookup) then
+			return chain, candidateLookup
+		end
+		curr = def
+	end
+end
+
 local function makeParseError(
 	kind: Types.ErrorKind,
 	message: string,
@@ -172,6 +192,34 @@ function Parser.parse(
 				opt = lookup.byLong[optName]
 			end
 
+			if opt == nil and #rawPositionals == 0 then
+				local defChain, defLookup = findDefaultSubcommandChain(currentCmd, function(candLookup: OptionLookup): boolean
+					if isNegated then
+						return candLookup.byLong["no-" .. optName] ~= nil or candLookup.byLong[optName] ~= nil
+					end
+					return candLookup.byLong[optName] ~= nil
+				end)
+				if defChain ~= nil and defLookup ~= nil then
+					for _, defNode in defChain do
+						currentCmd = defNode
+						table.insert(matchedPath, defNode:getName())
+					end
+					lookup = defLookup
+					if isNegated then
+						local literalOpt = lookup.byLong["no-" .. optName]
+						if literalOpt ~= nil then
+							opt = literalOpt
+							treatedAsNegated = false
+						else
+							opt = lookup.byLong[optName]
+							treatedAsNegated = true
+						end
+					else
+						opt = lookup.byLong[optName]
+					end
+				end
+			end
+
 			if opt == nil then
 				table.insert(
 					errors,
@@ -247,6 +295,19 @@ function Parser.parse(
 			local firstChar = token.name or ""
 			if token.hasInlineValue then
 				local opt = lookup.byShort[firstChar]
+				if opt == nil and #rawPositionals == 0 then
+					local defChain, defLookup = findDefaultSubcommandChain(currentCmd, function(candLookup: OptionLookup): boolean
+						return candLookup.byShort[firstChar] ~= nil
+					end)
+					if defChain ~= nil and defLookup ~= nil then
+						for _, defNode in defChain do
+							currentCmd = defNode
+							table.insert(matchedPath, defNode:getName())
+						end
+						lookup = defLookup
+						opt = lookup.byShort[firstChar]
+					end
+				end
 				if opt == nil then
 					table.insert(
 						errors,
@@ -269,6 +330,19 @@ function Parser.parse(
 				while pos <= charLen do
 					local c = string.sub(chars, pos, pos)
 					local opt = lookup.byShort[c]
+					if opt == nil and #rawPositionals == 0 then
+						local defChain, defLookup = findDefaultSubcommandChain(currentCmd, function(candLookup: OptionLookup): boolean
+							return candLookup.byShort[c] ~= nil
+						end)
+						if defChain ~= nil and defLookup ~= nil then
+							for _, defNode in defChain do
+								currentCmd = defNode
+								table.insert(matchedPath, defNode:getName())
+							end
+							lookup = defLookup
+							opt = lookup.byShort[c]
+						end
+					end
 					if opt == nil then
 						table.insert(
 							errors,

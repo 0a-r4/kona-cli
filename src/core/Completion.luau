@@ -333,7 +333,7 @@ function Completion.analyze(
 	end
 
 	local currentArgument: StoredArgument? = nil
-	if not passthrough and pendingOption == nil and not startsWith(currentInput, "-") then
+	if pendingOption == nil and (passthrough or not startsWith(currentInput, "-")) then
 		local argDefs = currentCmd:getArguments()
 		local slot = positionalCount + 1
 		if slot <= #argDefs then

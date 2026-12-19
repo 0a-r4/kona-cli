@@ -44,42 +44,114 @@ local function findEffectiveVersion(cmd: CommandNode, root: CommandNode): string
 	return root:getVersion()
 end
 
+local function buildOptionMaps(cmd: CommandNode): ({ [string]: Types.StoredOption }, { [string]: Types.StoredOption })
+	local byLong: { [string]: Types.StoredOption } = {}
+	local byShort: { [string]: Types.StoredOption } = {}
+
+	local ancestors: { CommandNode } = {}
+	local parent = cmd:getParent()
+	while parent ~= nil do
+		table.insert(ancestors, 1, parent)
+		parent = parent:getParent()
+	end
+
+	local function register(opt: Types.StoredOption)
+		byLong[opt.name] = opt
+		if opt.short ~= nil then
+			byShort[opt.short] = opt
+		end
+	end
+
+	for _, ancestor in ancestors do
+		for _, opt in ancestor:getGlobalOptions() do
+			register(opt)
+		end
+	end
+
+	for _, opt in cmd:getOptions() do
+		register(opt)
+	end
+
+	return byLong, byShort
+end
+
 local function detectBuiltinFlags(
 	root: CommandNode,
 	rawArgs: { string }
 ): ("help" | "version" | nil, CommandNode)
 	local tokens = Tokenizer.tokenize(rawArgs)
 	local currentCmd = root
+	local byLong, byShort = buildOptionMaps(currentCmd)
 	local seenPositional = false
+	local skipNext = false
 
 	for _, tok in tokens do
 		if tok.kind == "terminator" then
 			break
-		elseif tok.kind == "positional" then
+		end
+
+		if skipNext then
+			skipNext = false
+			continue
+		end
+
+		if tok.kind == "positional" then
 			if not seenPositional then
 				local sub = currentCmd:getSubcommand(tok.raw)
 				if sub ~= nil then
 					currentCmd = sub
+					byLong, byShort = buildOptionMaps(currentCmd)
 				else
 					seenPositional = true
 				end
 			end
 		elseif tok.kind == "long" then
-			if tok.name == "help" and not hasCustomOption(currentCmd, "help", nil) then
-				return "help", currentCmd
-			elseif tok.name == "version" and not hasCustomOption(currentCmd, "version", nil) then
-				if findEffectiveVersion(currentCmd, root) ~= nil then
-					return "version", currentCmd
+			local optName = tok.name or ""
+			if tok.negated ~= true then
+				if optName == "help" and not hasCustomOption(currentCmd, "help", nil) then
+					return "help", currentCmd
+				elseif optName == "version" and not hasCustomOption(currentCmd, "version", nil) then
+					if findEffectiveVersion(currentCmd, root) ~= nil then
+						return "version", currentCmd
+					end
 				end
 			end
-		elseif tok.kind == "short" then
-			local chars = (tok.name or "") .. (tok.rest or "")
-			if string.find(chars, "h", 1, true) ~= nil and not hasCustomOption(currentCmd, "help", "h") then
-				return "help", currentCmd
+
+			local opt = if tok.negated == true
+				then (byLong["no-" .. optName] or byLong[optName])
+				else byLong[optName]
+			if opt ~= nil and not tok.hasInlineValue and opt.type ~= "boolean" and tok.negated ~= true then
+				skipNext = true
 			end
-			if string.find(chars, "V", 1, true) ~= nil and not hasCustomOption(currentCmd, "version", "V") then
-				if findEffectiveVersion(currentCmd, root) ~= nil then
-					return "version", currentCmd
+		elseif tok.kind == "short" then
+			if tok.hasInlineValue then
+				local firstChar = tok.name or ""
+				if firstChar == "h" and not hasCustomOption(currentCmd, "help", "h") then
+					return "help", currentCmd
+				elseif firstChar == "V" and not hasCustomOption(currentCmd, "version", "V") then
+					if findEffectiveVersion(currentCmd, root) ~= nil then
+						return "version", currentCmd
+					end
+				end
+			else
+				local chars = (tok.name or "") .. (tok.rest or "")
+				local charLen = #chars
+				for pos = 1, charLen do
+					local c = string.sub(chars, pos, pos)
+					if c == "h" and not hasCustomOption(currentCmd, "help", "h") then
+						return "help", currentCmd
+					elseif c == "V" and not hasCustomOption(currentCmd, "version", "V") then
+						if findEffectiveVersion(currentCmd, root) ~= nil then
+							return "version", currentCmd
+						end
+					end
+					local opt = byShort[c]
+					if opt ~= nil and opt.type ~= "boolean" then
+						if pos == charLen then
+							skipNext = true
+						end
+						break
+					end
 				end
 			end
 		end

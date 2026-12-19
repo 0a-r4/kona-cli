@@ -1,6 +1,6 @@
 {
   "name": "kona",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "**Type-safe CLI framework for standalone Luau runtimes** (`--!strict` first, zero Roblox globals).",
   "main": "index.js",
   "directories": {

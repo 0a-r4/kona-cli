@@ -231,10 +231,18 @@ function Select.select<T>(
 		return { ok = false, cancelled = true, error = "Prompt cancelled" }
 	end
 	if raw == "" then
-		return { ok = true, value = items[cursor].value }
+		local chosen = items[cursor]
+		if chosen ~= nil and chosen.disabled ~= true then
+			return { ok = true, value = chosen.value }
+		end
+		return {
+			ok = false,
+			cancelled = false,
+			error = "No selectable option available",
+		}
 	end
 	local num = tonumber(raw)
-	if num ~= nil and num >= 1 and num <= #items and items[num].disabled ~= true then
+	if num ~= nil and math.floor(num) == num and num >= 1 and num <= #items and items[num].disabled ~= true then
 		return { ok = true, value = items[num].value }
 	end
 	return {
@@ -396,7 +404,7 @@ function Select.multiSelect<T>(
 		table.clear(selected)
 		for part in string.gmatch(raw, "[^,%s]+") do
 			local idx = tonumber(part)
-			if idx ~= nil and idx >= 1 and idx <= #items and items[idx].disabled ~= true then
+			if idx ~= nil and math.floor(idx) == idx and idx >= 1 and idx <= #items and items[idx].disabled ~= true then
 				selected[idx] = true
 			end
 		end
@@ -467,8 +475,12 @@ function Select.autocomplete<T>(
 			term:writeLine(styler:role("muted", "  (no matches)"))
 			return lines + 1
 		end
-		local visibleCount = math.min(#filtered, pageSize)
-		for i = 1, visibleCount do
+		local startIdx = 1
+		if cursor > pageSize then
+			startIdx = cursor - pageSize + 1
+		end
+		local endIdx = math.min(#filtered, startIdx + pageSize - 1)
+		for i = startIdx, endIdx do
 			local opt = filtered[i]
 			local prefix = if i == cursor then styler:role("primary", "❯ ") else "  "
 			local label = if opt.disabled == true
