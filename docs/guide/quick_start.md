@@ -76,7 +76,7 @@ type GreetOptions = {
 }
 
 local app = Kona.Command.typed("greet", function(_args: GreetArgs, _options: GreetOptions) end)
-	:version("0.1.0")
+	:version("0.1.1")
 	:description("Print a greeting message to the terminal")
 	:argument("name", {
 		type = "string",
@@ -129,7 +129,7 @@ Since `:version()` and `:description()` are already defined in the code above, n
 ### Terminal Output
 ```sh
 $ lute run greet.luau --help
-greet v0.1.0
+greet v0.1.1
 Print a greeting message to the terminal
 
 Usage:
@@ -146,7 +146,7 @@ Options:
 ```
 ```sh
 $ lute run greet.luau --version
-greet v0.1.0
+greet v0.1.1
 ```
 
 Running without a required argument exits with code `1` and prints a usage hint:

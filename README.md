@@ -27,7 +27,7 @@ type Args = { name: string }
 type Options = { loud: boolean }
 
 local app = Kona.Command.typed("my-cli", function(_args: Args, _options: Options) end)
-    :version("0.1.0")
+    :version("0.1.1")
     :description("CLI Framework for Luau!")
     :argument("name", { type = "string", required = true })
     :option("loud", { type = "boolean", short = "l", default = false })
@@ -49,10 +49,10 @@ $ my-cli World --loud
 HELLO, WORLD!
 
 $ my-cli --version
-my-cli v0.1.0
+my-cli v0.1.1
 
 $ my-cli --help
-my-cli v0.1.0
+my-cli v0.1.1
 CLI Framework for Luau!
 
 Usage:
