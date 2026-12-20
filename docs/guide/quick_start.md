@@ -16,14 +16,14 @@ Add Kona to your `pesde.toml`:
 
 ```toml
 [dependencies]
-kona = { name = "kona/cli", version = "^0.1.0" }
+kona = { name = "0a_r4/kona", version = "^0.1.1" }
 ```
 
 Install the dependency:
 
 ```sh
 $ pesde install
-✔ Installed kona/cli 0.1.0
+✔ Installed kona/cli 0.1.1
 ```
 
 ### Configure Module Alias (`.config.luau`)
@@ -39,6 +39,18 @@ return {
 			kona = "./luau_packages/kona/src",
 		},
 	},
+}
+```
+
+or `.luaurc`
+
+```
+{
+    "languageMode": "strict",
+    
+    "aliases": {
+        "kona": "./src"
+    }
 }
 ```
 
