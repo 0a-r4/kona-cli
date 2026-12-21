@@ -13,12 +13,12 @@ The default adapter that implements the [RuntimeAdapter](../core/types.md#runtim
 Creates a [RuntimeAdapter](../core/types.md#runtimeadapter) instance that runs in the Lute runtime environment.
 
 ```luau
-LuteAdapter.new ( options : LuteAdapterOptions? ) : RuntimeAdapter
+LuteAdapter.new(options: LuteAdapterOptions?): RuntimeAdapter
 ```
 
 #### Parameters
 
-- `options : LuteAdapterOptions?`: A [LuteAdapterOptions](../core/types.md#luteadapteroptions) table for configuring forced TTY settings, capability overrides, and whether to include the script path argument.
+- `options: LuteAdapterOptions?`: A [LuteAdapterOptions](../core/types.md#luteadapteroptions) table for configuring forced TTY settings, capability overrides, and whether to include the script path argument.
 
 #### Returns
 
@@ -33,14 +33,14 @@ If the `NO_COLOR` environment variable is set or `TERM=dumb`, `capabilities.ansi
 Strips the Lute executable binary path and the first script path from the raw process arguments array, returning only the pure CLI arguments.
 
 ```luau
-LuteAdapter.normalizeArgs ( rawArgs : { string }, execPath : string?, stripFirstScript : boolean? ) : { string }
+LuteAdapter.normalizeArgs(rawArgs: { string }, execPath: string?, stripFirstScript: boolean?): { string }
 ```
 
 #### Parameters
 
-- `rawArgs : { string }`: The raw `process.args` array received from the runtime.
-- `execPath : string?`: The path to the currently executing Lute binary.
-- `stripFirstScript : boolean?`: Whether to remove the first `.luau` or `.lua` argument. Defaults to `true`.
+- `rawArgs: { string }`: The raw `process.args` array received from the runtime.
+- `execPath: string?`: The path to the currently executing Lute binary.
+- `stripFirstScript: boolean?`: Whether to remove the first `.luau` or `.lua` argument. Defaults to `true`.
 
 #### Returns
 

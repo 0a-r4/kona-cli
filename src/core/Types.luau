@@ -352,11 +352,230 @@ export type AnyOptionConfig = {
 	read complete: CompletionProvider?,
 }
 
+export type SchemaField<T> = {
+	read _value: T,
+	read type: ValueType,
+	read short: string?,
+	read description: string?,
+	read required: boolean?,
+	read variadic: boolean?,
+	read order: number?,
+	read default: unknown?,
+	read env: string?,
+	read choices: { unknown }?,
+	read min: number?,
+	read max: number?,
+	read negatable: boolean?,
+	read repeatable: boolean?,
+	read global: boolean?,
+	read hidden: boolean?,
+	read requires: { string }?,
+	read conflicts: { string }?,
+	read parse: ((raw: string) -> (unknown?, string?))?,
+	read validate: ((value: never) -> (boolean, string?))?,
+	read complete: CompletionProvider?,
+}
+
+export type function InferSchema(schema: type)
+	if schema:is("nil") then
+		return types.newtable()
+	end
+	if schema:is("union") then
+		local nonNil: type? = nil
+		for _, comp in schema:components() do
+			if not comp:is("nil") then
+				nonNil = comp
+				break
+			end
+		end
+		if nonNil ~= nil then
+			schema = nonNil
+		else
+			return types.newtable()
+		end
+	end
+	local out = types.newtable()
+	if schema:is("table") then
+		for k, prop in schema:properties() do
+			local propType = prop.read
+			if propType and propType:is("table") then
+				local valProp = propType:readproperty(types.singleton("_value"))
+				if valProp then
+					out:setproperty(k, valProp)
+				end
+			end
+		end
+	end
+	return out
+end
+
+export type function InferCommandArgs(cfg: type)
+	if cfg:is("nil") then
+		return types.newtable()
+	end
+	if cfg:is("union") then
+		local nonNil: type? = nil
+		for _, comp in cfg:components() do
+			if not comp:is("nil") then
+				nonNil = comp
+				break
+			end
+		end
+		if nonNil ~= nil then
+			cfg = nonNil
+		else
+			return types.newtable()
+		end
+	end
+	if cfg:is("table") then
+		local prop = cfg:readproperty(types.singleton("arguments"))
+		if prop then
+			return InferSchema(prop)
+		end
+	end
+	return types.newtable()
+end
+
+export type function InferCommandOptions(cfg: type)
+	if cfg:is("nil") then
+		return types.newtable()
+	end
+	if cfg:is("union") then
+		local nonNil: type? = nil
+		for _, comp in cfg:components() do
+			if not comp:is("nil") then
+				nonNil = comp
+				break
+			end
+		end
+		if nonNil ~= nil then
+			cfg = nonNil
+		else
+			return types.newtable()
+		end
+	end
+	if cfg:is("table") then
+		local prop = cfg:readproperty(types.singleton("options"))
+		if prop then
+			return InferSchema(prop)
+		end
+	end
+	return types.newtable()
+end
+
+export type function InferCustomField(cfg: type)
+	local function unwrapOptional(t: type): type
+		if t:is("union") then
+			for _, comp in t:components() do
+				if not comp:is("nil") then
+					return comp
+				end
+			end
+		end
+		return t
+	end
+
+	local function isPresentNonFalse(t: type?): boolean
+		if t == nil or t:is("nil") then
+			return false
+		end
+		local u = unwrapOptional(t)
+		if u:is("singleton") and u:value() == false then
+			return false
+		end
+		return true
+	end
+
+	local function isPresentNonNil(t: type?): boolean
+		if t == nil or t:is("nil") then
+			return false
+		end
+		if t:is("union") then
+			for _, comp in t:components() do
+				if comp:is("nil") then
+					return false
+				end
+			end
+		end
+		return true
+	end
+
+	local tbl = unwrapOptional(cfg)
+	if not tbl:is("table") then
+		return types.unknown
+	end
+
+	local parseProp = tbl:readproperty(types.singleton("parse"))
+	local valType: type = types.unknown
+	if parseProp and parseProp:is("function") then
+		local retPack = parseProp:returns()
+		if retPack.head and #retPack.head >= 1 then
+			local firstRet = retPack.head[1]
+			if firstRet:is("union") then
+				local nonNil: { type } = {}
+				for _, comp in firstRet:components() do
+					if not comp:is("nil") then
+						table.insert(nonNil, comp)
+					end
+				end
+				if #nonNil == 1 then
+					valType = nonNil[1]
+				elseif #nonNil > 1 then
+					valType = types.unionof(table.unpack(nonNil))
+				end
+			else
+				valType = firstRet
+			end
+		end
+	end
+
+	local variadicProp = tbl:readproperty(types.singleton("variadic"))
+	if isPresentNonFalse(variadicProp) then
+		local arr = types.newtable()
+		arr:setindexer(types.number, valType)
+		return arr
+	end
+
+	local reqProp = tbl:readproperty(types.singleton("required"))
+	local defProp = tbl:readproperty(types.singleton("default"))
+	local isGuaranteed = isPresentNonFalse(reqProp) or isPresentNonNil(defProp)
+
+	local repeatableProp = tbl:readproperty(types.singleton("repeatable"))
+	if isPresentNonFalse(repeatableProp) then
+		local arr = types.newtable()
+		arr:setindexer(types.number, valType)
+		if isGuaranteed then
+			return arr
+		end
+		return types.unionof(arr, types.singleton(nil))
+	end
+
+	if isGuaranteed then
+		return valType
+	end
+	return types.unionof(valType, types.singleton(nil))
+end
+
+export type CommandConfig<TArgs, TOpts> = {
+	read version: string?,
+	read description: string?,
+	read aliases: { string }?,
+	read default: boolean?,
+	read hidden: boolean?,
+	read group: string?,
+	read examples: { CommandExample }?,
+	read notes: { string }?,
+	read customHelp: string?,
+	read arguments: TArgs?,
+	read options: TOpts?,
+}
+
 export type AnyArgumentConfig = {
 	read type: ValueType,
 	read description: string?,
 	read required: boolean?,
 	read variadic: boolean?,
+	read order: number?,
 	read default: unknown?,
 	read choices: { unknown }?,
 	read min: number?,

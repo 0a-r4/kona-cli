@@ -16,14 +16,14 @@ Add Kona to your `pesde.toml`:
 
 ```toml
 [dependencies]
-kona = { name = "0a_r4/kona", version = "^0.1.1" }
+kona = { name = "0a_r4/kona", version = "^0.2.0" }
 ```
 
 Install the dependency:
 
 ```sh
 $ pesde install
-✔ Installed kona/cli 0.1.1
+✔ Installed kona/cli 0.2.0
 ```
 
 ### Configure Module Alias (`.config.luau`)
@@ -66,45 +66,37 @@ Create a `greet.luau` file and add the following code.
 --!strict
 local Kona = require("@kona")
 
-type GreetArgs = {
-	name: string,
-}
+local app = Kona.Command.new("greet", {
+	version = "0.1.0",
+	description = "Print a greeting message to the terminal",
+	arguments = {
+		name = Kona.string({
+			required = true,
+			description = "Target name",
+		}),
+	},
+	options = {
+		loud = Kona.boolean({
+			short = "l",
+			default = false,
+			description = "Print in uppercase",
+		}),
+		times = Kona.number({
+			short = "t",
+			default = 1,
+			description = "Number of repetitions",
+		}),
+	},
+}):action(function(args, options, ctx)
+	local message = string.format("Hello, %s!", args.name)
+	if options.loud then
+		message = string.upper(message)
+	end
 
-type GreetOptions = {
-	loud: boolean,
-	times: number,
-}
-
-local app = Kona.Command.typed("greet", function(_args: GreetArgs, _options: GreetOptions) end)
-	:version("0.1.1")
-	:description("Print a greeting message to the terminal")
-	:argument("name", {
-		type = "string",
-		required = true,
-		description = "Target name",
-	})
-	:option("loud", {
-		type = "boolean",
-		short = "l",
-		default = false,
-		description = "Print in uppercase",
-	})
-	:option("times", {
-		type = "number",
-		short = "t",
-		default = 1,
-		description = "Number of repetitions",
-	})
-	:action(function(args, options, ctx)
-		local message = string.format("Hello, %s!", args.name)
-		if options.loud then
-			message = string.upper(message)
-		end
-
-		for _ = 1, options.times do
-			ctx.adapter.writeStdout(message .. "\n")
-		end
-	end)
+	for _ = 1, options.times do
+		ctx.adapter.writeStdout(message .. "\n")
+	end
+end)
 
 app:run()
 ```
@@ -129,7 +121,7 @@ Since `:version()` and `:description()` are already defined in the code above, n
 ### Terminal Output
 ```sh
 $ lute run greet.luau --help
-greet v0.1.1
+greet v0.1.0
 Print a greeting message to the terminal
 
 Usage:
@@ -146,7 +138,7 @@ Options:
 ```
 ```sh
 $ lute run greet.luau --version
-greet v0.1.1
+greet v0.1.0
 ```
 
 Running without a required argument exits with code `1` and prints a usage hint:

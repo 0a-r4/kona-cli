@@ -20,11 +20,13 @@ local Kona = require("@kona")
 
 test.suite("hello CLI", function(suite)
 	suite:case("greets provided name", function(assert)
-		local app = Kona.Command.new("hello")
-			:argument("name", { type = "string", default = "world" })
-			:action(function(args, _opts, ctx)
-				ctx.adapter.writeStdout(`Hello, {args["name"]}!\n`)
-			end)
+		local app = Kona.Command.new("hello", {
+			arguments = {
+				name = Kona.string({ default = "world" }),
+			},
+		}):action(function(args, _opts, ctx)
+			ctx.adapter.writeStdout(`Hello, {args.name}!\n`)
+		end)
 
 		local mock = Kona.MockAdapter.new({
 			args = { "Kona" },

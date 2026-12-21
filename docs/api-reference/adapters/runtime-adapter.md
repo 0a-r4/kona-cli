@@ -13,12 +13,12 @@ The runtime abstraction interface used by all core and TUI modules to access sys
 Takes a partial capability table and returns a [RuntimeCapabilities](../core/types.md#runtimecapabilities) object with missing fields filled in as `false`.
 
 ```luau
-RuntimeAdapter.createCapabilities ( overrides : PartialCapabilities? ) : RuntimeCapabilities
+RuntimeAdapter.createCapabilities(overrides: PartialCapabilities?): RuntimeCapabilities
 ```
 
 #### Parameters
 
-- `overrides : PartialCapabilities?`: An optional table containing capability fields to override (`ansi`, `rawMode`, `terminalResize`, `ttyDetection`, `interactiveInput`).
+- `overrides: PartialCapabilities?`: An optional table containing capability fields to override (`ansi`, `rawMode`, `terminalResize`, `ttyDetection`, `interactiveInput`).
 
 #### Returns
 
@@ -33,13 +33,13 @@ If `overrides` is `nil` or specific fields are omitted, the default values (`fal
 Checks whether an adapter supports a specific runtime capability.
 
 ```luau
-RuntimeAdapter.hasCapability ( adapter : RuntimeAdapter, capability : CapabilityName ) : boolean
+RuntimeAdapter.hasCapability(adapter: RuntimeAdapter, capability: CapabilityName): boolean
 ```
 
 #### Parameters
 
-- `adapter : RuntimeAdapter`: The target [RuntimeAdapter](../core/types.md#runtimeadapter) instance to inspect.
-- `capability : CapabilityName`: The [CapabilityName](../core/types.md#capabilityname) string to check.
+- `adapter: RuntimeAdapter`: The target [RuntimeAdapter](../core/types.md#runtimeadapter) instance to inspect.
+- `capability: CapabilityName`: The [CapabilityName](../core/types.md#capabilityname) string to check.
 
 #### Returns
 
@@ -54,12 +54,12 @@ Looks up the corresponding field in `adapter.capabilities` and returns `false` i
 Determines whether ANSI color output should be enabled for the given adapter environment.
 
 ```luau
-RuntimeAdapter.shouldUseColor ( adapter : RuntimeAdapter ) : boolean
+RuntimeAdapter.shouldUseColor(adapter: RuntimeAdapter): boolean
 ```
 
 #### Parameters
 
-- `adapter : RuntimeAdapter`: The target [RuntimeAdapter](../core/types.md#runtimeadapter) instance to inspect.
+- `adapter: RuntimeAdapter`: The target [RuntimeAdapter](../core/types.md#runtimeadapter) instance to inspect.
 
 #### Returns
 
@@ -74,13 +74,13 @@ Immediately returns `false` if `adapter.getEnv("NO_COLOR")` is a non-empty strin
 Writes text followed by a newline character (`\n`) to standard output (`stdout`).
 
 ```luau
-RuntimeAdapter.writeLine ( adapter : RuntimeAdapter, text : string? ) : ()
+RuntimeAdapter.writeLine(adapter: RuntimeAdapter, text: string?): ()
 ```
 
 #### Parameters
 
-- `adapter : RuntimeAdapter`: The [RuntimeAdapter](../core/types.md#runtimeadapter) instance to use for output.
-- `text : string?`: The string to output. If omitted or empty, only a newline character is written.
+- `adapter: RuntimeAdapter`: The [RuntimeAdapter](../core/types.md#runtimeadapter) instance to use for output.
+- `text: string?`: The string to output. If omitted or empty, only a newline character is written.
 
 #### Returns
 
@@ -95,13 +95,13 @@ Internally calls `adapter.writeStdout` to emit the string with a trailing newlin
 Writes text followed by a newline character (`\n`) to standard error (`stderr`).
 
 ```luau
-RuntimeAdapter.writeErrorLine ( adapter : RuntimeAdapter, text : string? ) : ()
+RuntimeAdapter.writeErrorLine(adapter: RuntimeAdapter, text: string?): ()
 ```
 
 #### Parameters
 
-- `adapter : RuntimeAdapter`: The [RuntimeAdapter](../core/types.md#runtimeadapter) instance to use for output.
-- `text : string?`: The string to write to the error stream. If omitted or empty, only a newline character is written.
+- `adapter: RuntimeAdapter`: The [RuntimeAdapter](../core/types.md#runtimeadapter) instance to use for output.
+- `text: string?`: The string to write to the error stream. If omitted or empty, only a newline character is written.
 
 #### Returns
 
@@ -113,5 +113,5 @@ Internally calls `adapter.writeStderr` to emit the string with a trailing newlin
 
 ## Constants
 
-- `RuntimeAdapter.DEFAULT_TERMINAL_SIZE : TerminalSize` — `{ columns = 80, rows = 24 }`
-- `RuntimeAdapter.DEFAULT_CAPABILITIES : RuntimeCapabilities` — Default table with all capability fields set to `false`
+- `RuntimeAdapter.DEFAULT_TERMINAL_SIZE: TerminalSize` — `{ columns = 80, rows = 24 }`
+- `RuntimeAdapter.DEFAULT_CAPABILITIES: RuntimeCapabilities` — Default table with all capability fields set to `false`

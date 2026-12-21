@@ -19,13 +19,13 @@ All functions return a [PromptResult](../core/types.md#promptresult).
 Reads a single-line text input and runs required and custom validation.
 
 ```luau
-Prompts.text ( adapter : RuntimeAdapter, options : TextPromptOptions ) : PromptResult<string>
+Prompts.text(adapter: RuntimeAdapter, options: TextPromptOptions): PromptResult<string>
 ```
 
 #### Parameters
 
-- `adapter : RuntimeAdapter`: The [RuntimeAdapter](../core/types.md#runtimeadapter) instance used for I/O.
-- `options : TextPromptOptions`: A [TextPromptOptions](../core/types.md#textpromptoptions) table specifying the prompt message, default value, placeholder, and validation function.
+- `adapter: RuntimeAdapter`: The [RuntimeAdapter](../core/types.md#runtimeadapter) instance used for I/O.
+- `options: TextPromptOptions`: A [TextPromptOptions](../core/types.md#textpromptoptions) table specifying the prompt message, default value, placeholder, and validation function.
 
 #### Returns
 
@@ -38,13 +38,13 @@ Prompts.text ( adapter : RuntimeAdapter, options : TextPromptOptions ) : PromptR
 Prompts for a password while obscuring typed characters with a mask character (default `"*"`).
 
 ```luau
-Prompts.password ( adapter : RuntimeAdapter, options : PasswordPromptOptions ) : PromptResult<string>
+Prompts.password(adapter: RuntimeAdapter, options: PasswordPromptOptions): PromptResult<string>
 ```
 
 #### Parameters
 
-- `adapter : RuntimeAdapter`: The [RuntimeAdapter](../core/types.md#runtimeadapter) instance used for I/O.
-- `options : PasswordPromptOptions`: A [PasswordPromptOptions](../core/types.md#passwordpromptoptions) table specifying the prompt message, mask character (`mask`), default value, and validation function.
+- `adapter: RuntimeAdapter`: The [RuntimeAdapter](../core/types.md#runtimeadapter) instance used for I/O.
+- `options: PasswordPromptOptions`: A [PasswordPromptOptions](../core/types.md#passwordpromptoptions) table specifying the prompt message, mask character (`mask`), default value, and validation function.
 
 #### Returns
 
@@ -59,13 +59,13 @@ When raw mode is enabled, echoed characters are replaced with `mask` (if `mask =
 Prompts for a yes/no (`y`/`n`) boolean confirmation input.
 
 ```luau
-Prompts.confirm ( adapter : RuntimeAdapter, options : ConfirmPromptOptions ) : PromptResult<boolean>
+Prompts.confirm(adapter: RuntimeAdapter, options: ConfirmPromptOptions): PromptResult<boolean>
 ```
 
 #### Parameters
 
-- `adapter : RuntimeAdapter`: The [RuntimeAdapter](../core/types.md#runtimeadapter) instance used for I/O.
-- `options : ConfirmPromptOptions`: A [ConfirmPromptOptions](../core/types.md#confirmpromptoptions) table specifying the prompt message and default boolean value (`default`, defaults to `false`).
+- `adapter: RuntimeAdapter`: The [RuntimeAdapter](../core/types.md#runtimeadapter) instance used for I/O.
+- `options: ConfirmPromptOptions`: A [ConfirmPromptOptions](../core/types.md#confirmpromptoptions) table specifying the prompt message and default boolean value (`default`, defaults to `false`).
 
 #### Returns
 
@@ -78,13 +78,13 @@ Prompts.confirm ( adapter : RuntimeAdapter, options : ConfirmPromptOptions ) : P
 Reads a numeric input and validates integer constraints and min/max bounds.
 
 ```luau
-Prompts.number ( adapter : RuntimeAdapter, options : NumberPromptOptions ) : PromptResult<number>
+Prompts.number(adapter: RuntimeAdapter, options: NumberPromptOptions): PromptResult<number>
 ```
 
 #### Parameters
 
-- `adapter : RuntimeAdapter`: The [RuntimeAdapter](../core/types.md#runtimeadapter) instance used for I/O.
-- `options : NumberPromptOptions`: A [NumberPromptOptions](../core/types.md#numberpromptoptions) table specifying `min`, `max`, `integer`, `validate`, etc.
+- `adapter: RuntimeAdapter`: The [RuntimeAdapter](../core/types.md#runtimeadapter) instance used for I/O.
+- `options: NumberPromptOptions`: A [NumberPromptOptions](../core/types.md#numberpromptoptions) table specifying `min`, `max`, `integer`, `validate`, etc.
 
 #### Returns
 
@@ -101,13 +101,13 @@ Prompts.number ( adapter : RuntimeAdapter, options : NumberPromptOptions ) : Pro
 Selects a single item from a list of options.
 
 ```luau
-Select.select<T> ( adapter : RuntimeAdapter, options : SelectPromptOptions<T> ) : PromptResult<T>
+Select.select<T>(adapter: RuntimeAdapter, options: SelectPromptOptions<T>): PromptResult<T>
 ```
 
 #### Parameters
 
-- `adapter : RuntimeAdapter`: The [RuntimeAdapter](../core/types.md#runtimeadapter) instance used for I/O.
-- `options : SelectPromptOptions<T>`: A [SelectPromptOptions](../core/types.md#selectpromptoptions) table specifying the choices array ([SelectOption](../core/types.md#selectoption)) and default value.
+- `adapter: RuntimeAdapter`: The [RuntimeAdapter](../core/types.md#runtimeadapter) instance used for I/O.
+- `options: SelectPromptOptions<T>`: A [SelectPromptOptions](../core/types.md#selectpromptoptions) table specifying the choices array ([SelectOption](../core/types.md#selectoption)) and default value.
 
 #### Returns
 
@@ -122,13 +122,13 @@ Items with `disabled = true` are automatically skipped during arrow-key navigati
 Allows checking (Space) multiple items from a list and returns them as an array.
 
 ```luau
-Select.multiSelect<T> ( adapter : RuntimeAdapter, options : MultiSelectPromptOptions<T> ) : PromptResult<{ T }>
+Select.multiSelect<T>(adapter: RuntimeAdapter, options: MultiSelectPromptOptions<T>): PromptResult<{ T }>
 ```
 
 #### Parameters
 
-- `adapter : RuntimeAdapter`: The [RuntimeAdapter](../core/types.md#runtimeadapter) instance used for I/O.
-- `options : MultiSelectPromptOptions<T>`: A [MultiSelectPromptOptions](../core/types.md#multiselectpromptoptions) table specifying the choices array, initial selections (`default`), and min/max selection counts (`min`, `max`).
+- `adapter: RuntimeAdapter`: The [RuntimeAdapter](../core/types.md#runtimeadapter) instance used for I/O.
+- `options: MultiSelectPromptOptions<T>`: A [MultiSelectPromptOptions](../core/types.md#multiselectpromptoptions) table specifying the choices array, initial selections (`default`), and min/max selection counts (`min`, `max`).
 
 #### Returns
 
@@ -141,13 +141,13 @@ Select.multiSelect<T> ( adapter : RuntimeAdapter, options : MultiSelectPromptOpt
 Narrows down options with real-time search filtering and selects a single item. (`Select.searchableSelect` is an alias for this function.)
 
 ```luau
-Select.autocomplete<T> ( adapter : RuntimeAdapter, options : AutocompletePromptOptions<T> ) : PromptResult<T>
+Select.autocomplete<T>(adapter: RuntimeAdapter, options: AutocompletePromptOptions<T>): PromptResult<T>
 ```
 
 #### Parameters
 
-- `adapter : RuntimeAdapter`: The [RuntimeAdapter](../core/types.md#runtimeadapter) instance used for I/O.
-- `options : AutocompletePromptOptions<T>`: An [AutocompletePromptOptions](../core/types.md#autocompletepromptoptions) table specifying the choices array, maximum visible items (`pageSize`, default `8`), and custom filter function (`filter`).
+- `adapter: RuntimeAdapter`: The [RuntimeAdapter](../core/types.md#runtimeadapter) instance used for I/O.
+- `options: AutocompletePromptOptions<T>`: An [AutocompletePromptOptions](../core/types.md#autocompletepromptoptions) table specifying the choices array, maximum visible items (`pageSize`, default `8`), and custom filter function (`filter`).
 
 #### Returns
 

@@ -1,5 +1,5 @@
 name = "0a_r4/kona"
-version = "0.1.1"
+version = "0.2.0"
 description = "CLI framework for Luau"
 license = "MIT"
 authors = ["0a-r4"]

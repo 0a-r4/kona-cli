@@ -10,7 +10,6 @@ docs/.vitepress/cache
 docs/.vitepress/dist
 
 # Local backup & OS/Editor files
-backup/
 *.log
 .DS_Store
 Thumbs.db

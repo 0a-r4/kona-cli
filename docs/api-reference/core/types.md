@@ -78,6 +78,48 @@ export type AnyOptionConfig = {
 }
 ```
 
+### SchemaField / CommandConfig
+
+```luau
+export type SchemaField<T> = {
+	read _value: T,
+	read type: ValueType,
+	read short: string?,
+	read description: string?,
+	read required: boolean?,
+	read variadic: boolean?,
+	read order: number?,
+	read default: unknown?,
+	read env: string?,
+	read choices: { unknown }?,
+	read min: number?,
+	read max: number?,
+	read negatable: boolean?,
+	read repeatable: boolean?,
+	read global: boolean?,
+	read hidden: boolean?,
+	read requires: { string }?,
+	read conflicts: { string }?,
+	read parse: ((raw: string) -> (unknown?, string?))?,
+	read validate: ((value: never) -> (boolean, string?))?,
+	read complete: CompletionProvider?,
+}
+
+export type CommandConfig<TArgs, TOpts> = {
+	read version: string?,
+	read description: string?,
+	read aliases: { string }?,
+	read default: boolean?,
+	read hidden: boolean?,
+	read group: string?,
+	read examples: { CommandExample }?,
+	read notes: { string }?,
+	read customHelp: string?,
+	read arguments: TArgs?,
+	read options: TOpts?,
+}
+```
+
 ### ArgumentConfig / AnyArgumentConfig
 
 ```luau
@@ -100,6 +142,7 @@ export type AnyArgumentConfig = {
 	read description: string?,
 	read required: boolean?,
 	read variadic: boolean?,
+	read order: number?,
 	read default: unknown?,
 	read choices: { unknown }?,
 	read min: number?,

@@ -23,16 +23,21 @@
 --!strict
 local Kona = require("@kona")
 
-type Args = { name: string }
-type Options = { loud: boolean }
-
-local app = Kona.Command.typed("my-cli", function(_args: Args, _options: Options) end)
-    :version("0.1.1")
-    :description("CLI Framework for Luau!")
-    :argument("name", { type = "string", required = true })
-    :option("loud", { type = "boolean", short = "l", default = false })
+local app = Kona.Command.new("my-cli", {
+    version = "0.1.0",
+    description = "CLI Framework for Luau!",
+    arguments = {
+        name = Kona.string({ required = true }),
+    },
+    options = {
+        loud = Kona.boolean({ short = "l", default = false }),
+    },
+})
     :action(function(args, options, ctx)
-        local msg = if options.loud then string.upper(`Hello, {args.name}!`) else `Hello, {args.name}!`
+        local msg = if options.loud
+            then string.upper(`Hello, {args.name}!`)
+            else `Hello, {args.name}!`
+
         ctx.adapter.writeStdout(msg .. "\n")
     end)
 
@@ -49,10 +54,10 @@ $ my-cli World --loud
 HELLO, WORLD!
 
 $ my-cli --version
-my-cli v0.1.1
+my-cli v0.1.0
 
 $ my-cli --help
-my-cli v0.1.1
+my-cli v0.1.0
 CLI Framework for Luau!
 
 Usage:

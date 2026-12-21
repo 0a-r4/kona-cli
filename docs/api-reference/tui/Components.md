@@ -13,12 +13,12 @@ A component module that generates structured terminal UI strings including table
 Generates an ASCII/Unicode table string with column alignment and border styling.
 
 ```luau
-Components.table ( options : TableOptions ) : string
+Components.table(options: TableOptions): string
 ```
 
 #### Parameters
 
-- `options : TableOptions`: A [TableOptions](../core/types.md#tableoptions) table specifying headers, row data, alignments, and border style.
+- `options: TableOptions`: A [TableOptions](../core/types.md#tableoptions) table specifying headers, row data, alignments, and border style.
 
 #### Returns
 
@@ -33,12 +33,12 @@ Uses `Style.visibleLength` to accurately compute widths even for cells containin
 Generates a boxed panel string with an optional title and border. (`Components.box` is an alias for this function.)
 
 ```luau
-Components.panel ( options : PanelOptions ) : string
+Components.panel(options: PanelOptions): string
 ```
 
 #### Parameters
 
-- `options : PanelOptions`: A [PanelOptions](../core/types.md#paneloptions) table specifying body content, title, border, padding, width, and alignment.
+- `options: PanelOptions`: A [PanelOptions](../core/types.md#paneloptions) table specifying body content, title, border, padding, width, and alignment.
 
 #### Returns
 
@@ -53,12 +53,12 @@ The default border style is `"rounded"`; if `"none"` is passed, it falls back in
 Generates a horizontal divider string with an optional label.
 
 ```luau
-Components.divider ( options : DividerOptions? ) : string
+Components.divider(options: DividerOptions?): string
 ```
 
 #### Parameters
 
-- `options : DividerOptions?`: A [DividerOptions](../core/types.md#divideroptions) table specifying the label, total width, fill character, and label alignment.
+- `options: DividerOptions?`: A [DividerOptions](../core/types.md#divideroptions) table specifying the label, total width, fill character, and label alignment.
 
 #### Returns
 
@@ -73,12 +73,12 @@ If `width` is omitted and `adapter` is provided, `adapter.getTerminalSize().colu
 Generates an ordered (`1.`, `2.`) or bulleted (`•`) list string.
 
 ```luau
-Components.list ( options : ListOptions ) : string
+Components.list(options: ListOptions): string
 ```
 
 #### Parameters
 
-- `options : ListOptions`: A [ListOptions](../core/types.md#listoptions) table specifying items, ordering, bullet symbol, and indentation.
+- `options: ListOptions`: A [ListOptions](../core/types.md#listoptions) table specifying items, ordering, bullet symbol, and indentation.
 
 #### Returns
 
@@ -93,12 +93,12 @@ When `ordered = true`, items are numbered `1.`, `2.`, etc. By default (`false`),
 Generates a Unicode or ASCII tree diagram string from a hierarchical structure ([TreeNode](../core/types.md#treenode)).
 
 ```luau
-Components.tree ( options : TreeOptions ) : string
+Components.tree(options: TreeOptions): string
 ```
 
 #### Parameters
 
-- `options : TreeOptions`: A [TreeOptions](../core/types.md#treeoptions) table specifying the root node and whether to use ASCII mode.
+- `options: TreeOptions`: A [TreeOptions](../core/types.md#treeoptions) table specifying the root node and whether to use ASCII mode.
 
 #### Returns
 
@@ -113,12 +113,12 @@ By default (`ascii = false`), it uses `├─`, `└─`, and `│`. When `ascii
 Generates an inline badge string to highlight status.
 
 ```luau
-Components.badge ( options : BadgeOptions ) : string
+Components.badge(options: BadgeOptions): string
 ```
 
 #### Parameters
 
-- `options : BadgeOptions`: A [BadgeOptions](../core/types.md#badgeoptions) table specifying the badge text and color `variant`.
+- `options: BadgeOptions`: A [BadgeOptions](../core/types.md#badgeoptions) table specifying the badge text and color `variant`.
 
 #### Returns
 

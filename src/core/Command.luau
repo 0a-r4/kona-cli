@@ -22,6 +22,8 @@ type ExecuteOptions = Types.ExecuteOptions
 type ExecutionContext = Types.ExecutionContext
 type ExecutionResult<TArgs, TOptions> = Types.ExecutionResult<TArgs, TOptions>
 type HasAsNode = Types.HasAsNode
+type InferCommandArgs<T> = Types.InferCommandArgs<T>
+type InferCommandOptions<T> = Types.InferCommandOptions<T>
 type OptionConfig<T> = Types.OptionConfig<T>
 type ParseResult<TArgs, TOptions> = Types.ParseResult<TArgs, TOptions>
 type RuntimeAdapter = Types.RuntimeAdapter
@@ -803,17 +805,139 @@ local function wrapCommand<TArgs, TOptions>(state: CommandState): Command<TArgs,
 	return cmd
 end
 
-function CommandModule.new(name: string): Command<DefaultArgs, DefaultOptions>
-	local state = createInitialState(name)
-	return (wrapCommand(state) :: unknown) :: Command<DefaultArgs, DefaultOptions>
+type RawCommandConfig = {
+	read version: string?,
+	read description: string?,
+	read aliases: { string }?,
+	read default: boolean?,
+	read hidden: boolean?,
+	read group: string?,
+	read examples: { CommandExample }?,
+	read notes: { string }?,
+	read customHelp: string?,
+	read arguments: { [string]: AnyArgumentConfig }?,
+	read options: { [string]: AnyOptionConfig }?,
+}
+
+type ArgumentEntry = {
+	name: string,
+	config: AnyArgumentConfig,
+	order: number?,
+}
+
+local function applyCommandConfig(cmd: Command<DefaultArgs, DefaultOptions>, config: RawCommandConfig): ()
+	if config.version ~= nil then
+		cmd:version(config.version)
+	end
+	if config.description ~= nil then
+		cmd:description(config.description)
+	end
+	if config.aliases ~= nil and #config.aliases > 0 then
+		cmd:alias(table.unpack(config.aliases))
+	end
+	if config.default ~= nil then
+		cmd:default(config.default)
+	end
+	if config.hidden ~= nil then
+		cmd:hidden(config.hidden)
+	end
+	if config.group ~= nil then
+		cmd:group(config.group)
+	end
+	if config.examples ~= nil then
+		for _, ex in config.examples do
+			cmd:example(ex.command, ex.description)
+		end
+	end
+	if config.notes ~= nil then
+		for _, n in config.notes do
+			cmd:note(n)
+		end
+	end
+	if config.customHelp ~= nil then
+		cmd:customHelp(config.customHelp)
+	end
+
+	if config.arguments ~= nil then
+		local entries: { ArgumentEntry } = {}
+		local seenOrders: { [number]: string } = {}
+		for argName, argCfg in config.arguments do
+			local order = argCfg.order
+			if order ~= nil then
+				if type(order) ~= "number" or order ~= math.floor(order) or order < 1 then
+					error(
+						string.format(
+							"Argument '%s' on command '%s' has invalid order '%s' (must be a positive integer)",
+							argName,
+							cmd:getName(),
+							tostring(order)
+						)
+					)
+				end
+				local existingName = seenOrders[order]
+				if existingName ~= nil then
+					error(
+						string.format(
+							"Duplicate argument order %d on command '%s' ('%s' and '%s')",
+							order,
+							cmd:getName(),
+							existingName,
+							argName
+						)
+					)
+				end
+				seenOrders[order] = argName
+			end
+			table.insert(entries, {
+				name = argName,
+				config = argCfg,
+				order = order,
+			})
+		end
+
+		if #entries > 1 then
+			table.sort(entries, function(a: ArgumentEntry, b: ArgumentEntry): boolean
+				if a.order ~= nil and b.order ~= nil then
+					return a.order < b.order
+				elseif a.order ~= nil then
+					return true
+				elseif b.order ~= nil then
+					return false
+				end
+				return a.name < b.name
+			end)
+		end
+
+		for _, entry in entries do
+			cmd:argument(entry.name, entry.config)
+		end
+	end
+
+	if config.options ~= nil then
+		local optNames: { string } = {}
+		for optName in config.options do
+			table.insert(optNames, optName)
+		end
+		table.sort(optNames)
+		for _, optName in optNames do
+			cmd:option(optName, config.options[optName])
+		end
+	end
 end
 
-function CommandModule.typed<TArgs, TOptions>(
-	name: string,
-	_typeWitness: ((args: TArgs, options: TOptions) -> ())?
-): Command<TArgs, TOptions>
+export type NewCommandFn =
+	& (<TConfig>(name: string, config: TConfig) -> Command<InferCommandArgs<TConfig>, InferCommandOptions<TConfig>>)
+	& ((name: string) -> Command<DefaultArgs, DefaultOptions>)
+
+local newCommand: NewCommandFn = (function(name: string, config: RawCommandConfig?): unknown
 	local state = createInitialState(name)
-	return (wrapCommand(state) :: unknown) :: Command<TArgs, TOptions>
-end
+	local cmd = (wrapCommand(state) :: unknown) :: Command<DefaultArgs, DefaultOptions>
+	if config ~= nil then
+		applyCommandConfig(cmd, config)
+	end
+	return cmd
+end :: unknown) :: NewCommandFn
+
+CommandModule.new = newCommand
 
 return table.freeze(CommandModule)

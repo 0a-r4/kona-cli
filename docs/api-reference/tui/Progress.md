@@ -13,13 +13,13 @@ A module providing spinners, progress bars, task status trackers, and multi-step
 Creates a [Spinner](../core/types.md#spinner) instance that renders rotating animation frames and completion symbols (`✔`, `✖`, `⚠`, `ℹ`).
 
 ```luau
-Progress.spinner ( adapter : RuntimeAdapter, options : SpinnerOptions? ) : Spinner
+Progress.spinner(adapter: RuntimeAdapter, options: SpinnerOptions?): Spinner
 ```
 
 #### Parameters
 
-- `adapter : RuntimeAdapter`: The [RuntimeAdapter](../core/types.md#runtimeadapter) instance used for output and TTY detection.
-- `options : SpinnerOptions?`: A [SpinnerOptions](../core/types.md#spinneroptions) table specifying initial text, preset (`"dots" | "line" | "arc"`), custom frames, etc.
+- `adapter: RuntimeAdapter`: The [RuntimeAdapter](../core/types.md#runtimeadapter) instance used for output and TTY detection.
+- `options: SpinnerOptions?`: A [SpinnerOptions](../core/types.md#spinneroptions) table specifying initial text, preset (`"dots" | "line" | "arc"`), custom frames, etc.
 
 #### Returns
 
@@ -34,13 +34,13 @@ When `term:supportsAnsi()` is `true`, the cursor is hidden and frames overwrite 
 Creates a [ProgressBar](../core/types.md#progressbar) instance displaying completion percentage, count, and estimated time remaining (ETA).
 
 ```luau
-Progress.bar ( adapter : RuntimeAdapter, options : ProgressBarOptions ) : ProgressBar
+Progress.bar(adapter: RuntimeAdapter, options: ProgressBarOptions): ProgressBar
 ```
 
 #### Parameters
 
-- `adapter : RuntimeAdapter`: The [RuntimeAdapter](../core/types.md#runtimeadapter) instance used for output and TTY detection.
-- `options : ProgressBarOptions`: A [ProgressBarOptions](../core/types.md#progressbaroptions) table specifying total units (`total`, minimum `1`), width, title, ETA display, etc.
+- `adapter: RuntimeAdapter`: The [RuntimeAdapter](../core/types.md#runtimeadapter) instance used for output and TTY detection.
+- `options: ProgressBarOptions`: A [ProgressBarOptions](../core/types.md#progressbaroptions) table specifying total units (`total`, minimum `1`), width, title, ETA display, etc.
 
 #### Returns
 
@@ -55,13 +55,13 @@ In non-TTY environments without ANSI support, logs are only printed at 25% miles
 Creates a [TaskStatus](../core/types.md#taskstatus) tracker that manages a list of tasks by unique ID and prints status symbols (`○`, `◐`, `✔`, `✖`, `↷`) on state changes.
 
 ```luau
-Progress.taskStatus ( adapter : RuntimeAdapter, options : TaskStatusOptions? ) : TaskStatus
+Progress.taskStatus(adapter: RuntimeAdapter, options: TaskStatusOptions?): TaskStatus
 ```
 
 #### Parameters
 
-- `adapter : RuntimeAdapter`: The [RuntimeAdapter](../core/types.md#runtimeadapter) instance used for output.
-- `options : TaskStatusOptions?`: A [TaskStatusOptions](../core/types.md#taskstatusoptions) table specifying the output stream, styler, and terminal object.
+- `adapter: RuntimeAdapter`: The [RuntimeAdapter](../core/types.md#runtimeadapter) instance used for output.
+- `options: TaskStatusOptions?`: A [TaskStatusOptions](../core/types.md#taskstatusoptions) table specifying the output stream, styler, and terminal object.
 
 #### Returns
 
@@ -76,13 +76,13 @@ Calling `startTask`, `completeTask`, `failTask`, or `skipTask` updates the task'
 Creates a [MultiStepProgress](../core/types.md#multistepprogress) instance that displays progress across a sequential list of steps (`[1/N]`).
 
 ```luau
-Progress.multiStep ( adapter : RuntimeAdapter, options : MultiStepOptions ) : MultiStepProgress
+Progress.multiStep(adapter: RuntimeAdapter, options: MultiStepOptions): MultiStepProgress
 ```
 
 #### Parameters
 
-- `adapter : RuntimeAdapter`: The [RuntimeAdapter](../core/types.md#runtimeadapter) instance used for output.
-- `options : MultiStepOptions`: A [MultiStepOptions](../core/types.md#multistepoptions) table containing the array of step names (`steps`) and output options.
+- `adapter: RuntimeAdapter`: The [RuntimeAdapter](../core/types.md#runtimeadapter) instance used for output.
+- `options: MultiStepOptions`: A [MultiStepOptions](../core/types.md#multistepoptions) table containing the array of step names (`steps`) and output options.
 
 #### Returns
 

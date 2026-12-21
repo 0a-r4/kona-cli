@@ -13,12 +13,12 @@ A test-only adapter that controls `stdout`/`stderr` buffers, `exitCode`, and vir
 Creates a [MockAdapter](../core/types.md#mockadapter) instance for testing.
 
 ```luau
-MockAdapter.new ( options : MockAdapterOptions? ) : MockAdapter
+MockAdapter.new(options: MockAdapterOptions?): MockAdapter
 ```
 
 #### Parameters
 
-- `options : MockAdapterOptions?`: A [MockAdapterOptions](../core/types.md#mockadapteroptions) table specifying initial CLI arguments, environment variables, TTY state, virtual input queues, and more.
+- `options: MockAdapterOptions?`: A [MockAdapterOptions](../core/types.md#mockadapteroptions) table specifying initial CLI arguments, environment variables, TTY state, virtual input queues, and more.
 
 #### Returns
 
@@ -37,7 +37,7 @@ In addition to all [RuntimeAdapter](../core/types.md#runtimeadapter) methods, a 
 Returns the entire accumulated standard output (`stdout`) string.
 
 ```luau
-MockAdapter.getStdout ( ) : string
+MockAdapter.getStdout(): string
 ```
 
 #### Returns
@@ -51,7 +51,7 @@ MockAdapter.getStdout ( ) : string
 Returns the entire accumulated standard error (`stderr`) string.
 
 ```luau
-MockAdapter.getStderr ( ) : string
+MockAdapter.getStderr(): string
 ```
 
 #### Returns
@@ -65,7 +65,7 @@ MockAdapter.getStderr ( ) : string
 Returns the accumulated standard output (`stdout`) split into an array of strings by newline.
 
 ```luau
-MockAdapter.getStdoutLines ( ) : { string }
+MockAdapter.getStdoutLines(): { string }
 ```
 
 #### Returns
@@ -79,7 +79,7 @@ MockAdapter.getStdoutLines ( ) : { string }
 Returns the accumulated standard error (`stderr`) split into an array of strings by newline.
 
 ```luau
-MockAdapter.getStderrLines ( ) : { string }
+MockAdapter.getStderrLines(): { string }
 ```
 
 #### Returns
@@ -93,7 +93,7 @@ MockAdapter.getStderrLines ( ) : { string }
 Returns the exit code recorded when `exit(code)` was called.
 
 ```luau
-MockAdapter.getExitCode ( ) : number?
+MockAdapter.getExitCode(): number?
 ```
 
 #### Returns
@@ -107,7 +107,7 @@ MockAdapter.getExitCode ( ) : number?
 Returns whether the `exit` method has been called at least once.
 
 ```luau
-MockAdapter.hasExited ( ) : boolean
+MockAdapter.hasExited(): boolean
 ```
 
 #### Returns
@@ -121,7 +121,7 @@ MockAdapter.hasExited ( ) : boolean
 Returns the current virtual raw mode activation state.
 
 ```luau
-MockAdapter.isRawMode ( ) : boolean
+MockAdapter.isRawMode(): boolean
 ```
 
 #### Returns
@@ -135,12 +135,12 @@ MockAdapter.isRawMode ( ) : boolean
 Appends a virtual input line to the queue to be consumed sequentially by `readLine()`.
 
 ```luau
-MockAdapter.pushStdinLine ( line : string ) : ()
+MockAdapter.pushStdinLine(line: string): ()
 ```
 
 #### Parameters
 
-- `line : string`: A single line string to append to the end of the virtual `stdin` queue.
+- `line: string`: A single line string to append to the end of the virtual `stdin` queue.
 
 #### Returns
 
@@ -153,12 +153,12 @@ MockAdapter.pushStdinLine ( line : string ) : ()
 Appends a byte value to the queue to be consumed sequentially by `readRawByte()`.
 
 ```luau
-MockAdapter.pushRawByte ( byte : number ) : ()
+MockAdapter.pushRawByte(byte: number): ()
 ```
 
 #### Parameters
 
-- `byte : number`: An ASCII/byte integer to append to the end of the virtual raw byte queue.
+- `byte: number`: An ASCII/byte integer to append to the end of the virtual raw byte queue.
 
 #### Returns
 
@@ -171,13 +171,13 @@ MockAdapter.pushRawByte ( byte : number ) : ()
 Sets or removes a specific environment variable during a test.
 
 ```luau
-MockAdapter.setEnv ( key : string, value : string? ) : ()
+MockAdapter.setEnv(key: string, value: string?): ()
 ```
 
 #### Parameters
 
-- `key : string`: The environment variable key to set.
-- `value : string?`: The value to assign. Passing `nil` deletes the environment variable.
+- `key: string`: The environment variable key to set.
+- `value: string?`: The value to assign. Passing `nil` deletes the environment variable.
 
 #### Returns
 
@@ -190,12 +190,12 @@ MockAdapter.setEnv ( key : string, value : string? ) : ()
 Changes the width and height of the virtual terminal.
 
 ```luau
-MockAdapter.setTerminalSize ( size : TerminalSize ) : ()
+MockAdapter.setTerminalSize(size: TerminalSize): ()
 ```
 
 #### Parameters
 
-- `size : TerminalSize`: The new [TerminalSize](../core/types.md#terminalsize) table to apply.
+- `size: TerminalSize`: The new [TerminalSize](../core/types.md#terminalsize) table to apply.
 
 #### Returns
 
@@ -210,7 +210,7 @@ Used to simulate resize events when testing `Terminal:checkResize()` and `Termin
 Resets the output buffers, exit code, raw mode state, and terminal size back to their initial creation state.
 
 ```luau
-MockAdapter.reset ( ) : ()
+MockAdapter.reset(): ()
 ```
 
 #### Returns
