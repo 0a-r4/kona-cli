@@ -5,7 +5,7 @@ const vitePressOptions = {
   base: '/kona-cli/',
   ignoreDeadLinks: true,
   title: "Kona",
-  description: "CLI Framework for Luau Runtimes",
+  description: "CLI Framework for Luau",
   themeConfig: {
     nav: [
       { text: 'Home', link: '/' },
